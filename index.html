@@ -799,26 +799,6 @@
         </div>
       </div>
 
-      <!-- LIVE HOVER FOCUS MAGNIFIER BAR (Shows zoomed key & sub-labels when hovering) -->
-      <div id="hoverFocusPanel" class="bg-slate-800/90 border border-sky-500/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 min-h-[84px] shadow-lg transition-all">
-        <div class="flex items-center gap-4">
-          <!-- 2x Magnified Key Clone Slot -->
-          <div id="hoverCloneBox" class="w-24 h-16 rounded-xl bg-[#1b1e24] border border-slate-600/80 flex items-center justify-center p-1.5 shrink-0 shadow-inner">
-            <span class="text-xs text-slate-500 font-bold">マウスホバー</span>
-          </div>
-          <!-- Key Function Breakdown -->
-          <div class="flex flex-col justify-center">
-            <div class="text-xs text-sky-400 font-bold tracking-wider mb-1 flex items-center gap-1.5">
-              <span>🔍 フォーカス中のボタン拡大</span>
-              <span id="hoverActiveModeTag" class="hidden px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
-            </div>
-            <div id="hoverKeyDetails" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
-              <span class="text-slate-400 text-xs">電卓のボタンにマウスを合わせると、ここにも大きく拡大表示されます</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- COMPACT KEY LOG BAR -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto py-1 flex-1" id="keyLogContainer">
@@ -907,8 +887,6 @@
       const calcBody = document.getElementById('calculatorBody');
       const loupe = document.getElementById('calcLoupe');
       const loupeInner = document.getElementById('calcLoupeInner');
-      const cloneBox = document.getElementById('hoverCloneBox');
-      const detailsEl = document.getElementById('hoverKeyDetails');
 
       // Attach hover listeners to every key unit & D-Pad button
       const units = calcBody.querySelectorAll('.focus-unit, .dpad-focus');
@@ -917,7 +895,6 @@
           if (state.hoverZoomMode === 'KEY') {
             calcBody.classList.add('is-hovering-key');
           }
-          updateHoverFocusPanel(unit, cloneBox, detailsEl);
         });
         unit.addEventListener('mouseleave', () => {
           calcBody.classList.remove('is-hovering-key');
@@ -945,76 +922,6 @@
         loupe.style.display = 'none';
         calcBody.classList.remove('is-hovering-key');
       });
-    }
-
-    function updateHoverFocusPanel(unit, cloneBox, detailsEl) {
-      const btn = unit.tagName === 'BUTTON' ? unit : unit.querySelector('button');
-      if (!btn) return;
-
-      const mainLabel = btn.textContent.trim() || btn.getAttribute('data-key') || '';
-      const shiftSpan = unit.querySelector('.lbl-shift');
-      const alphaSpan = unit.querySelector('.lbl-alpha');
-      const baseSpan = unit.querySelector('.lbl-base');
-
-      const shiftLabel = shiftSpan ? shiftSpan.textContent.trim() : '';
-      const alphaLabel = alphaSpan ? alphaSpan.textContent.trim() : '';
-      const baseLabel = baseSpan ? baseSpan.textContent.trim() : '';
-
-      // Render scaled visual clone in the left preview box
-      cloneBox.innerHTML = '';
-      const visualClone = unit.cloneNode(true);
-      visualClone.classList.remove('focus-unit', 'dpad-focus', 'absolute');
-      visualClone.style.position = 'static';
-      visualClone.style.transform = 'scale(1.25)';
-      visualClone.style.pointerEvents = 'none';
-      const cloneBtn = visualClone.tagName === 'BUTTON' ? visualClone : visualClone.querySelector('button');
-      if (cloneBtn) {
-        cloneBtn.removeAttribute('onclick');
-        cloneBtn.classList.remove('teacher-highlight', 'active-press');
-        if (visualClone.tagName === 'BUTTON') {
-          cloneBtn.style.position = 'static';
-          cloneBtn.style.transform = 'scale(1.35)';
-        } else {
-          cloneBtn.style.minWidth = '48px';
-        }
-      }
-      cloneBox.appendChild(visualClone);
-
-      // Build clear badges for Normal / SHIFT / ALPHA functions
-      let badgesHtml = `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold border ${!state.shift && !state.alpha ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-600'}">
-          <span class="text-[11px] text-slate-300 font-normal">通常:</span>
-          <span class="text-base">${mainLabel}</span>
-        </span>
-      `;
-
-      if (shiftLabel) {
-        badgesHtml += `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold border ${state.shift ? 'border-amber-400 ring-2 ring-amber-400/40 scale-105' : 'border-amber-500/40'}">
-            <span class="text-[11px] text-amber-400/80">SHIFT:</span>
-            <span class="text-base">${shiftLabel}</span>
-          </span>
-        `;
-      }
-
-      if (alphaLabel) {
-        badgesHtml += `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-bold border ${state.alpha ? 'border-rose-400 ring-2 ring-rose-400/40 scale-105' : 'border-rose-500/40'}">
-            <span class="text-[11px] text-rose-400/80">ALPHA:</span>
-            <span class="text-base">${alphaLabel}</span>
-          </span>
-        `;
-      }
-
-      if (baseLabel) {
-        badgesHtml += `
-          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-bold border border-sky-500/30 text-xs">
-            <span>基数: ${baseLabel}</span>
-          </span>
-        `;
-      }
-
-      detailsEl.innerHTML = badgesHtml;
     }
 
     // Audio Context for authentic soft calculator click
