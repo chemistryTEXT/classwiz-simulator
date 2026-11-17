@@ -331,6 +331,10 @@
         <button onclick="toggleAngleUnit()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 border border-slate-600 hover:bg-slate-600 transition font-medium">
           角度単位: <span id="toolbarAngle" class="font-bold text-amber-400">度数法 (D)</span>
         </button>
+
+        <button onclick="openPopupMenu('SETUP_DIGITS')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 border border-slate-600 hover:bg-slate-600 transition font-medium">
+          表示桁数: <span id="toolbarDigits" class="font-bold text-emerald-400">Norm1</span>
+        </button>
       </div>
     </div>
   </header>
@@ -379,7 +383,8 @@
               <div class="flex items-center gap-2">
                 <span class="px-1 bg-[#111812] text-[#cfd8c7] rounded text-[9px]">√■</span>
                 <span id="indAngle" class="px-1 bg-[#111812] text-[#cfd8c7] rounded">D</span>
-                <span id="indFix" class="opacity-15">FIX</span>
+                <span id="indFix" class="px-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">FIX</span>
+                <span id="indSci" class="px-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">SCI</span>
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#111812]" title="Solar active"></span>
               </div>
             </div>
@@ -394,13 +399,13 @@
               0
             </div>
 
-            <!-- On-Screen Popup Overlay (OPTN / CONST / CONV / SETUP / CALC) -->
-            <div id="lcdPopup" class="hidden absolute inset-0 bg-[#cfd8c7] text-[#111812] z-20 p-2 flex-col justify-between text-xs font-bold">
-              <div id="lcdPopupTitle" class="bg-[#111812] text-[#cfd8c7] px-1.5 py-0.5 rounded text-[11px] flex justify-between">
-                <span>MENU</span>
-                <span>[AC]:戻る</span>
+            <!-- On-Screen Popup Overlay (Below Status Bar, Authentic CASIO Dot-Matrix Menu Style) -->
+            <div id="lcdPopup" class="hidden absolute inset-x-0 bottom-0 top-[22px] bg-[#cfd8c7] text-[#111812] z-20 px-2 py-1 flex-col justify-between text-xs font-bold border-t border-black/20">
+              <div id="lcdPopupTitle" class="text-[10px] font-extrabold border-b border-black/20 pb-0.5 mb-0.5 flex justify-between items-center">
+                <span>設定 (SETUP)</span>
+                <span>[▲▼/数値]:選択 [AC]:戻</span>
               </div>
-              <div id="lcdPopupBody" class="flex-1 overflow-y-auto py-1 space-y-0.5 text-[11px] leading-tight"></div>
+              <div id="lcdPopupBody" class="flex-1 overflow-y-auto space-y-0.5 text-[11px] leading-tight"></div>
             </div>
           </div>
         </div>
@@ -771,6 +776,8 @@
             <div class="flex items-center gap-3">
               <span class="px-2 py-0.5 bg-[#111812] text-[#cfd8c7] rounded text-xs">√■</span>
               <span id="bigIndAngle" class="px-2 py-0.5 bg-[#111812] text-[#cfd8c7] rounded">D</span>
+              <span id="bigIndFix" class="px-1.5 py-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15 text-xs">FIX</span>
+              <span id="bigIndSci" class="px-1.5 py-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15 text-xs">SCI</span>
               <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#111812]"></span>
             </div>
           </div>
@@ -788,13 +795,13 @@
             </div>
           </div>
 
-          <!-- Enlarged Popup Mirror -->
-          <div id="bigLcdPopup" class="hidden absolute inset-0 bg-[#cfd8c7] text-[#111812] z-20 p-5 flex-col justify-between text-base font-bold">
-            <div id="bigLcdPopupTitle" class="bg-[#111812] text-[#cfd8c7] px-3 py-1 rounded text-sm flex justify-between">
-              <span>MENU</span>
-              <span>[AC]:戻る</span>
+          <!-- Enlarged Popup Mirror (Below Status Bar, Authentic CASIO Dot-Matrix Menu Style) -->
+          <div id="bigLcdPopup" class="hidden absolute inset-x-0 bottom-0 top-[44px] bg-[#cfd8c7] text-[#111812] z-20 px-5 py-3 flex-col justify-between text-base font-bold border-t border-black/20">
+            <div id="bigLcdPopupTitle" class="text-xs sm:text-sm font-extrabold border-b border-black/20 pb-1 mb-1.5 flex justify-between items-center">
+              <span>設定 (SETUP)</span>
+              <span>[▲▼/数字キー]:選択　[=]:決定　[AC]:戻る</span>
             </div>
-            <div id="bigLcdPopupBody" class="flex-1 overflow-y-auto py-2 space-y-1 text-base leading-relaxed"></div>
+            <div id="bigLcdPopupBody" class="flex-1 overflow-y-auto space-y-1 text-base sm:text-lg leading-snug"></div>
           </div>
         </div>
       </div>
@@ -832,13 +839,18 @@
       currentNumeric: 0,    // Current evaluated numeric result
       hasEvaluated: false,  // True immediately after pressing '='
       displayFormat: 'EXACT', // 'EXACT' | 'DEC' | 'FACT' | 'DMS' | 'MIXED'
+      numberFormat: 'NORM', // 'NORM' | 'FIX' | 'SCI'
+      numberFormatParam: 1, // Fix(0-9), Sci(1-10), Norm(1-2)
+      decimalPriority: false, // Input/Output mode: false = MathIO (結果優先), true = 小数優先
+      fractionResultMode: 'IMPROPER', // 'IMPROPER' (仮分数 d/c) | 'MIXED' (帯分数 ab/c)
       engExponent: 0,       // Engineering notation shift
       memory: { M: 0, A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, x: 2, y: 0 },
       keyLog: [],           // Array of pressed button objects for teacher display
       pointerHighlight: true,
       soundEnabled: true,
       hoverZoomMode: 'KEY', // 'KEY' (1.55x button pop-out) | 'LOUPE' (2.1x area lens) | 'OFF'
-      popupMode: null       // null | 'OPTN' | 'CONST' | 'CONV' | 'SETUP' | 'CALC'
+      popupMode: null,      // null | 'OPTN' | 'CONST' | 'CONV' | 'SETUP' | 'SETUP_IO' | 'SETUP_ANGLE' | 'SETUP_DIGITS' | 'SETUP_FRAC' | 'SETUP_FIX' | 'SETUP_SCI' | 'SETUP_NORM' | 'CALC'
+      menuCursor: 0         // Highlighted row index inside LCD menus
     };
 
     // =========================================================================
@@ -1324,7 +1336,19 @@
           break;
         case '0':
           addKeyLog('Rnd', 'shift');
-          state.currentNumeric = Math.round(state.currentNumeric * 1e10) / 1e10;
+          if (!state.hasEvaluated && state.tokens.length > 0) evaluateCurrent(true);
+          if (state.numberFormat === 'FIX') {
+            const f = Math.pow(10, state.numberFormatParam);
+            state.currentNumeric = Math.round(state.currentNumeric * f) / f;
+          } else if (state.numberFormat === 'SCI') {
+            state.currentNumeric = parseFloat(state.currentNumeric.toPrecision(state.numberFormatParam));
+          } else {
+            state.currentNumeric = Math.round(state.currentNumeric * 1e10) / 1e10;
+          }
+          state.lastResult = state.currentNumeric;
+          state.hasEvaluated = true;
+          state.displayFormat = 'DEC';
+          document.getElementById('bigLcdHint').textContent = '表示桁数に合わせて内部数値を丸めました (Rnd)';
           break;
         case '7':
           addKeyLog('科学定数', 'shift');
@@ -1342,6 +1366,10 @@
           state.lastResult = 0;
           state.hasEvaluated = false;
           state.displayFormat = 'EXACT';
+          state.numberFormat = 'NORM';
+          state.numberFormatParam = 1;
+          state.decimalPriority = false;
+          updateToolbarDigits();
           document.getElementById('bigLcdHint').textContent = 'メモリ・設定を初期化しました';
           break;
         case 'MENU':
@@ -1624,7 +1652,9 @@
       state.currentNumeric = val;
       state.hasEvaluated = true;
       state.engExponent = 0;
-      state.displayFormat = forceDecimal ? 'DEC' : 'EXACT';
+      // When Fix, Sci, or Decimal Priority is set, immediately show formatted decimal/scientific result
+      const useDec = forceDecimal || state.decimalPriority || state.numberFormat === 'FIX' || state.numberFormat === 'SCI';
+      state.displayFormat = useDec ? 'DEC' : 'EXACT';
     }
 
     // Math helper functions exposed to evaluator
@@ -1853,7 +1883,10 @@
       if (isNaN(val) || !isFinite(val)) return { html: 'Math ERROR', label: 'エラー' };
 
       if (formatMode === 'DEC') {
-        return { html: formatCleanDecimal(val), label: '小数表示 (Decimal)' };
+        let modeLabel = '小数表示 (Norm' + state.numberFormatParam + ')';
+        if (state.numberFormat === 'FIX') modeLabel = `小数点以下固定 (Fix ${state.numberFormatParam})`;
+        if (state.numberFormat === 'SCI') modeLabel = `有効桁数表示 (Sci ${state.numberFormatParam})`;
+        return { html: formatCleanDecimal(val), label: modeLabel };
       }
 
       if (formatMode === 'FACT') {
@@ -1891,8 +1924,17 @@
       const frac = toFraction(val, 2500);
       if (frac && frac.d > 1 && frac.d <= 999) {
         const sign = frac.n < 0 ? '−' : '';
+        const absN = Math.abs(frac.n);
+        if (state.fractionResultMode === 'MIXED' && absN > frac.d) {
+          const whole = Math.floor(absN / frac.d);
+          const rem = absN % frac.d;
+          return {
+            html: `${sign}${whole}<span class="math-frac"><span class="math-frac-num">${rem}</span><span class="math-frac-den">${frac.d}</span></span>`,
+            label: '帯分数表示 (S⇔Dで小数へ)'
+          };
+        }
         return {
-          html: `${sign}<span class="math-frac"><span class="math-frac-num">${Math.abs(frac.n)}</span><span class="math-frac-den">${frac.d}</span></span>`,
+          html: `${sign}<span class="math-frac"><span class="math-frac-num">${absN}</span><span class="math-frac-den">${frac.d}</span></span>`,
           label: '分数表示 (S⇔Dで小数へ)'
         };
       }
@@ -2012,11 +2054,45 @@
     }
 
     function formatCleanDecimal(val) {
-      if (Math.abs(val) >= 1e10 || (Math.abs(val) > 0 && Math.abs(val) < 1e-9)) {
-        const parts = val.toExponential(8).split('e');
+      if (isNaN(val) || !isFinite(val)) return 'Math ERROR';
+
+      // 1. FIX Mode: Fixed decimal places (0 to 9)
+      if (state.numberFormat === 'FIX') {
+        const d = state.numberFormatParam;
+        const factor = Math.pow(10, d);
+        const rounded = Math.round((val + Number.EPSILON) * factor) / factor;
+        const fixedStr = Math.abs(rounded).toFixed(d);
+        const sign = (rounded < 0 || Object.is(rounded, -0)) && parseFloat(fixedStr) !== 0 ? '−' : '';
+        return sign + fixedStr;
+      }
+
+      // 2. SCI Mode: Significant figures (1 to 10, where 0 key = 10)
+      if (state.numberFormat === 'SCI') {
+        const sig = state.numberFormatParam;
+        if (val === 0) {
+          const zeros = sig > 1 ? '.' + '0'.repeat(sig - 1) : '';
+          return `0${zeros}×10<sup>0</sup>`;
+        }
+        const sign = val < 0 ? '−' : '';
+        const abs = Math.abs(val);
+        let e = Math.floor(Math.log10(abs));
+        let m = abs / Math.pow(10, e);
+        let mRounded = Number(m.toFixed(sig - 1));
+        if (mRounded >= 10) {
+          mRounded /= 10;
+          e += 1;
+        }
+        const mantStr = mRounded.toFixed(sig - 1);
+        return `${sign}${mantStr}×10<sup>${e}</sup>`;
+      }
+
+      // 3. NORM Mode (Norm 1: < 10^-2, Norm 2: < 10^-9)
+      const normMinThreshold = state.numberFormatParam === 2 ? 1e-9 : 1e-2;
+      if (Math.abs(val) >= 1e10 || (Math.abs(val) > 0 && Math.abs(val) < normMinThreshold)) {
+        const parts = val.toExponential(9).split('e');
         const m = parseFloat(parts[0]);
         const e = parseInt(parts[1], 10);
-        return `${m}×10<sup>${e}</sup>`;
+        return `${String(m).replace('-', '−')}×10<sup>${e}</sup>`;
       }
       let str = Number(val.toPrecision(10)).toString();
       return str.replace('-', '−');
@@ -2025,8 +2101,76 @@
     // =========================================================================
     // POPUP MENUS ON LCD (OPTN / 科学定数 / 単位換算 / SETUP / CALC)
     // =========================================================================
-    function openPopupMenu(mode) {
+    function getMenuItemsForMode(mode) {
+      const curDigits = state.numberFormat === 'FIX' ? `Fix ${state.numberFormatParam}` : (state.numberFormat === 'SCI' ? `Sci ${state.numberFormatParam}` : `Norm${state.numberFormatParam}`);
+      const curIO = state.decimalPriority ? '小数優先' : '結果優先';
+      const curFrac = state.fractionResultMode === 'MIXED' ? 'ab/c' : 'd/c';
+
+      if (mode === 'SETUP') {
+        return [
+          { key: '1', label: '1:入出力形式', badge: curIO, action: () => openPopupMenu('SETUP_IO') },
+          { key: '2', label: '2:角度単位', badge: state.angleUnit, action: () => openPopupMenu('SETUP_ANGLE') },
+          { key: '3', label: '3:表示桁数', badge: curDigits, action: () => openPopupMenu('SETUP_DIGITS') },
+          { key: '4', label: '4:分数結果', badge: curFrac, action: () => openPopupMenu('SETUP_FRAC') }
+        ];
+      }
+      if (mode === 'SETUP_IO') {
+        return [
+          { key: '1', label: '1:自然-結果優先', badge: !state.decimalPriority ? '●' : '', action: () => applySetupIO(false) },
+          { key: '2', label: '2:自然-小数優先', badge: state.decimalPriority ? '●' : '', action: () => applySetupIO(true) }
+        ];
+      }
+      if (mode === 'SETUP_ANGLE') {
+        return [
+          { key: '1', label: '1:度数法(D)', badge: state.angleUnit === 'D' ? '●' : '', action: () => applySetupAngle('D', '1') },
+          { key: '2', label: '2:弧度法(R)', badge: state.angleUnit === 'R' ? '●' : '', action: () => applySetupAngle('R', '2') },
+          { key: '3', label: '3:グラジアン(G)', badge: state.angleUnit === 'G' ? '●' : '', action: () => applySetupAngle('G', '3') }
+        ];
+      }
+      if (mode === 'SETUP_DIGITS') {
+        return [
+          { key: '1', label: '1:小数点以下桁数(Fix)', badge: state.numberFormat === 'FIX' ? `Fix ${state.numberFormatParam}` : '', action: () => openPopupMenu('SETUP_FIX') },
+          { key: '2', label: '2:有効桁数(Sci)', badge: state.numberFormat === 'SCI' ? `Sci ${state.numberFormatParam}` : '', action: () => openPopupMenu('SETUP_SCI') },
+          { key: '3', label: '3:指数表示範囲(Norm)', badge: state.numberFormat === 'NORM' ? `Norm${state.numberFormatParam}` : '', action: () => openPopupMenu('SETUP_NORM') }
+        ];
+      }
+      if (mode === 'SETUP_FRAC') {
+        return [
+          { key: '1', label: '1:帯分数(ab/c)', badge: state.fractionResultMode === 'MIXED' ? '●' : '', action: () => applySetupFrac('MIXED', '1') },
+          { key: '2', label: '2:仮分数(d/c)', badge: state.fractionResultMode === 'IMPROPER' ? '●' : '', action: () => applySetupFrac('IMPROPER', '2') }
+        ];
+      }
+      if (mode === 'SETUP_NORM') {
+        return [
+          { key: '1', label: '1:Norm 1 (標準: 10⁻²未満で指数)', badge: (state.numberFormat === 'NORM' && state.numberFormatParam === 1) ? '●' : '', action: () => applyNumberFormat('NORM', 1, '1') },
+          { key: '2', label: '2:Norm 2 (10⁻⁹未満で指数)', badge: (state.numberFormat === 'NORM' && state.numberFormatParam === 2) ? '●' : '', action: () => applyNumberFormat('NORM', 2, '2') }
+        ];
+      }
+      if (mode === 'OPTN') {
+        return [
+          { key: '1', label: '1:順列 (nPr)', badge: '', action: () => applyOptn('1', 'P') },
+          { key: '2', label: '2:組合せ (nCr)', badge: '', action: () => applyOptn('2', 'C') },
+          { key: '3', label: '3:絶対値 (Abs)', badge: '', action: () => applyOptn('3', 'Abs(') },
+          { key: '4', label: '4:階乗 (x!)', badge: '', action: () => applyOptn('4', '!') },
+          { key: '5', label: '5:最大公約数 (GCD)', badge: '', action: () => applyOptn('5', 'GCD(') },
+          { key: '6', label: '6:最小公倍数 (LCM)', badge: '', action: () => applyOptn('6', 'LCM(') }
+        ];
+      }
+      return null;
+    }
+
+    function openPopupMenu(mode, defaultCursor = 0) {
       state.popupMode = mode;
+      // In main SETUP menu, default cursor to index 0 (or keep natural top-down navigation)
+      state.menuCursor = defaultCursor;
+      renderPopupContent();
+      renderAll();
+    }
+
+    function renderPopupContent() {
+      const mode = state.popupMode;
+      if (!mode || mode === 'CALC') return;
+
       const popup = document.getElementById('lcdPopup');
       const title = document.getElementById('lcdPopupTitle');
       const body = document.getElementById('lcdPopupBody');
@@ -2039,41 +2183,181 @@
       bigPopup.classList.remove('hidden');
       bigPopup.classList.add('flex');
 
-      if (mode === 'OPTN') {
-        title.innerHTML = '<span>OPTN (関数・記号メニュー)</span><span>[AC]:閉</span>';
+      const items = getMenuItemsForMode(mode);
+      if (items) {
+        if (state.menuCursor >= items.length) state.menuCursor = 0;
+        if (state.menuCursor < 0) state.menuCursor = items.length - 1;
+
+        const titleMap = {
+          SETUP: '設定 (SETUP) [1〜4 / ▲▼=]',
+          SETUP_IO: '入出力形式 [1〜2]',
+          SETUP_ANGLE: '角度単位 [1〜3]',
+          SETUP_DIGITS: '表示桁数 (Fix/Sci/Norm) [1〜3]',
+          SETUP_FRAC: '分数結果 [1〜2]',
+          SETUP_NORM: '指数表示範囲(Norm) [1〜2]',
+          OPTN: 'OPTN (関数・記号) [1〜6]'
+        };
+        title.innerHTML = `<span>${titleMap[mode] || 'MENU'}</span><span>▲▼ [=]</span>`;
+        bigTitle.innerHTML = `<span>${titleMap[mode] || 'MENU'}</span><span>[▲▼]または[数字キー]で選択 ／ [=]で決定 ／ [AC]で戻る</span>`;
+
+        const renderRows = (isBig) => items.map((item, idx) => {
+          const active = idx === state.menuCursor;
+          const rowCls = active
+            ? 'bg-[#111812] text-[#cfd8c7]'
+            : 'hover:bg-black/10 text-[#111812]';
+          const padCls = isBig ? 'px-2.5 py-1 rounded' : 'px-1 py-0.5 rounded-sm';
+          const badgeHtml = item.badge
+            ? `<span class="font-mono text-[0.88em] opacity-85">${item.badge}</span>`
+            : '';
+          return `<div class="cursor-pointer flex items-center justify-between ${padCls} ${rowCls}" onclick="triggerMenuRow(${idx})">
+            <span>${item.label}</span>
+            ${badgeHtml}
+          </div>`;
+        }).join('');
+
+        body.innerHTML = renderRows(false);
+        bigBody.innerHTML = renderRows(true);
+        return;
+      }
+
+      if (mode === 'SETUP_FIX') {
+        title.innerHTML = '<span>小数点以下桁数(Fix)</span><span>[◀]:戻</span>';
+        bigTitle.innerHTML = '<span>小数点以下桁数(Fix)</span><span>電卓の [0]〜[9] キーを押してください（[◀]または[AC]で戻る）</span>';
+        const currentFix = state.numberFormat === 'FIX' ? state.numberFormatParam : -1;
         body.innerHTML = `
-          <div>[1] 順列 nPr　　[2] 組合せ nCr</div>
-          <div>[3] 絶対値 Abs　[4] 階乗 x!</div>
-          <div>[5] 最大公約数 GCD　[6] 最小公倍数 LCM</div>
+          <div class="py-0.5">0〜9の数を入力</div>
+          <div class="font-extrabold">[0〜9]</div>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            ${[0,1,2,3,4,5,6,7,8,9].map(n => `<span class="cursor-pointer px-1 rounded-sm ${currentFix === n ? 'bg-[#111812] text-[#cfd8c7]' : 'bg-black/15 hover:bg-black/25'}" onclick="handlePopupKey('${n}')">${n}</span>`).join('')}
+          </div>
+        `;
+        bigBody.innerHTML = `
+          <div class="py-1 text-lg">0〜9の数を入力してください <span class="font-mono font-extrabold">[0〜9]</span></div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            ${[0,1,2,3,4,5,6,7,8,9].map(n => `<button class="cursor-pointer px-3.5 py-1.5 rounded font-mono text-lg font-extrabold border border-black/30 ${currentFix === n ? 'bg-[#111812] text-[#cfd8c7]' : 'bg-black/10 hover:bg-black/25'}" onclick="handlePopupKey('${n}')">[${n}]</button>`).join('')}
+          </div>
+        `;
+      } else if (mode === 'SETUP_SCI') {
+        title.innerHTML = '<span>有効桁数(Sci)</span><span>[◀]:戻</span>';
+        bigTitle.innerHTML = '<span>有効桁数(Sci)</span><span>電卓の [0]〜[9] キーを押してください（※[0]は10桁）</span>';
+        const currentSci = state.numberFormat === 'SCI' ? state.numberFormatParam : -1;
+        body.innerHTML = `
+          <div class="py-0.5">0〜9の数を入力 (0:10桁)</div>
+          <div class="font-extrabold">[0〜9]</div>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            ${[1,2,3,4,5,6,7,8,9,0].map(n => {
+              const actual = n === 0 ? 10 : n;
+              return `<span class="cursor-pointer px-1 rounded-sm ${currentSci === actual ? 'bg-[#111812] text-[#cfd8c7]' : 'bg-black/15 hover:bg-black/25'}" onclick="handlePopupKey('${n}')">${n}</span>`;
+            }).join('')}
+          </div>
+        `;
+        bigBody.innerHTML = `
+          <div class="py-1 text-lg">0〜9の数を入力してください <span class="font-mono font-extrabold">[0〜9]</span> <span class="text-sm opacity-80">（※0を入力すると有効数字10桁）</span></div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            ${[1,2,3,4,5,6,7,8,9,0].map(n => {
+              const actual = n === 0 ? 10 : n;
+              return `<button class="cursor-pointer px-3.5 py-1.5 rounded font-mono text-lg font-extrabold border border-black/30 ${currentSci === actual ? 'bg-[#111812] text-[#cfd8c7]' : 'bg-black/10 hover:bg-black/25'}" onclick="handlePopupKey('${n}')">[${n}]${n===0?'(10桁)':''}</button>`;
+            }).join('')}
+          </div>
         `;
       } else if (mode === 'CONST') {
-        title.innerHTML = '<span>科学定数 (1〜9を選択)</span><span>[AC]:閉</span>';
+        title.innerHTML = '<span>科学定数 [1〜9]</span><span>[AC]:閉</span>';
+        bigTitle.innerHTML = '<span>科学定数 (1〜9を選択)</span><span>[AC]:閉じる</span>';
         body.innerHTML = SCI_CONSTANTS.map(c =>
-          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectSciConst('${c.id}')">[${c.id}] ${c.name}</div>`
+          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectSciConst('${c.id}')">${c.id}:${c.name}</div>`
         ).join('');
+        bigBody.innerHTML = body.innerHTML;
       } else if (mode === 'CONV') {
-        title.innerHTML = '<span>単位換算 (1〜7を選択)</span><span>[AC]:閉</span>';
+        title.innerHTML = '<span>単位換算 [1〜7]</span><span>[AC]:閉</span>';
+        bigTitle.innerHTML = '<span>単位換算 (1〜7を選択)</span><span>[AC]:閉じる</span>';
         body.innerHTML = UNIT_CONVERSIONS.map(u =>
-          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectUnitConv('${u.id}')">[${u.id}] ${u.label}</div>`
+          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectUnitConv('${u.id}')">${u.id}:${u.label}</div>`
         ).join('');
-      } else if (mode === 'SETUP') {
-        title.innerHTML = '<span>SETUP (設定・角度単位)</span><span>[AC]:閉</span>';
-        body.innerHTML = `
-          <div>[1] 角度: 度数法 (Deg / D)</div>
-          <div>[2] 角度: 弧度法 (Rad / R)</div>
-          <div>[3] 角度: グラジアン (Gra / G)</div>
-          <div>[4] メモリ一覧 (RECALL確認)</div>
-        `;
+        bigBody.innerHTML = body.innerHTML;
       } else if (mode === 'RECALL') {
-        title.innerHTML = '<span>RECALL (変数メモリ一覧)</span><span>[AC]:閉</span>';
+        title.innerHTML = '<span>RECALL (メモリ一覧)</span><span>[AC]:閉</span>';
+        bigTitle.innerHTML = '<span>RECALL (変数メモリ一覧)</span><span>[AC]:閉じる</span>';
         body.innerHTML = `
           <div>A = ${state.memory.A}　B = ${state.memory.B}　C = ${state.memory.C}</div>
           <div>D = ${state.memory.D}　E = ${state.memory.E}　F = ${state.memory.F}</div>
           <div>x = ${state.memory.x}　y = ${state.memory.y}　M = ${state.memory.M}</div>
         `;
+        bigBody.innerHTML = body.innerHTML;
       }
-      bigTitle.innerHTML = title.innerHTML;
-      bigBody.innerHTML = body.innerHTML;
+    }
+
+    function triggerMenuRow(idx) {
+      const items = getMenuItemsForMode(state.popupMode);
+      if (!items || !items[idx]) return;
+      state.menuCursor = idx;
+      addKeyLog(`[${items[idx].key}]`, 'normal');
+      items[idx].action();
+    }
+
+    function applySetupIO(isDecPriority) {
+      state.decimalPriority = isDecPriority;
+      closePopupMenu();
+      if (!state.hasEvaluated && state.tokens.length > 0) {
+        evaluateCurrent(isDecPriority);
+      } else if (state.hasEvaluated) {
+        state.displayFormat = isDecPriority ? 'DEC' : 'EXACT';
+      }
+      document.getElementById('bigLcdHint').textContent = isDecPriority
+        ? '入出力形式: 自然表示（小数結果優先）に設定しました'
+        : '入出力形式: 自然表示（分数・√・π 結果優先）に設定しました';
+      renderAll();
+    }
+
+    function applySetupAngle(unit, keyNum) {
+      state.angleUnit = unit;
+      closePopupMenu();
+      updateToolbarAngle();
+      if (state.hasEvaluated) evaluateCurrent(state.displayFormat === 'DEC');
+      const names = { D: '度数法 (D)', R: '弧度法 (R)', G: 'グラジアン (G)' };
+      document.getElementById('bigLcdHint').textContent = `角度単位: ${names[unit]} に設定しました`;
+      renderAll();
+    }
+
+    function applySetupFrac(fracMode, keyNum) {
+      state.fractionResultMode = fracMode;
+      closePopupMenu();
+      if (state.hasEvaluated) {
+        state.displayFormat = fracMode === 'MIXED' ? 'MIXED' : 'EXACT';
+      }
+      document.getElementById('bigLcdHint').textContent = fracMode === 'MIXED'
+        ? '分数結果: 帯分数 (ab/c) に設定しました'
+        : '分数結果: 仮分数 (d/c) に設定しました';
+      renderAll();
+    }
+
+    function applyNumberFormat(fmt, param, rawKey) {
+      state.numberFormat = fmt;
+      state.numberFormatParam = param;
+      closePopupMenu();
+      updateToolbarDigits();
+
+      // If expression is typed on screen but not yet evaluated, evaluate it immediately like real calculator
+      if (!state.hasEvaluated && state.tokens.length > 0) {
+        evaluateCurrent(fmt === 'FIX' || fmt === 'SCI');
+      } else if (state.hasEvaluated) {
+        if (fmt === 'FIX' || fmt === 'SCI') {
+          state.displayFormat = 'DEC';
+        }
+      }
+
+      if (fmt === 'FIX') {
+        document.getElementById('bigLcdHint').textContent = `小数点以下桁数 Fix ${param} に設定しました（上部 FIX 点灯）`;
+      } else if (fmt === 'SCI') {
+        document.getElementById('bigLcdHint').textContent = `有効桁数 Sci ${param}桁 に設定しました（上部 SCI 点灯）`;
+      } else {
+        document.getElementById('bigLcdHint').textContent = `指数表示範囲 Norm ${param} に設定しました`;
+      }
+      renderAll();
+    }
+
+    function applyOptn(key, fnToken) {
+      closePopupMenu();
+      insertFunc(fnToken);
       renderAll();
     }
 
@@ -2103,29 +2387,83 @@
 
     function handlePopupKey(code, rawLabel) {
       if (code === 'AC' || code === 'ON') {
+        addKeyLog('AC', 'normal');
         closePopupMenu();
         return;
       }
 
-      if (state.popupMode === 'OPTN') {
-        const map = { '1': 'P', '2': 'C', '3': 'Abs(', '4': '!', '5': 'GCD(', '6': 'LCM(' };
-        if (map[code]) {
-          addKeyLog(`[${code}]`, 'normal');
+      // Pressing MENU again while inside a submenu returns to top SETUP menu, or closes if already at SETUP
+      if (code === 'MENU') {
+        if (state.popupMode === 'SETUP') {
           closePopupMenu();
-          insertFunc(map[code]);
-          renderAll();
+        } else {
+          openPopupMenu('SETUP');
         }
-      } else if (state.popupMode === 'CONST') {
+        return;
+      }
+
+      // Left key backs up one menu level (authentic CASIO behavior)
+      if (code === 'LEFT') {
+        if (['SETUP_FIX', 'SETUP_SCI', 'SETUP_NORM'].includes(state.popupMode)) {
+          openPopupMenu('SETUP_DIGITS');
+          return;
+        }
+        if (['SETUP_IO', 'SETUP_ANGLE', 'SETUP_DIGITS', 'SETUP_FRAC'].includes(state.popupMode)) {
+          openPopupMenu('SETUP');
+          return;
+        }
+      }
+
+      // Handle Up / Down / Enter(=) for any list-based menu
+      const items = getMenuItemsForMode(state.popupMode);
+      if (items) {
+        if (code === 'UP') {
+          state.menuCursor = (state.menuCursor - 1 + items.length) % items.length;
+          addKeyLog('▲', 'normal');
+          renderPopupContent();
+          renderAll();
+          return;
+        }
+        if (code === 'DOWN') {
+          state.menuCursor = (state.menuCursor + 1) % items.length;
+          addKeyLog('▼', 'normal');
+          renderPopupContent();
+          renderAll();
+          return;
+        }
+        if (code === 'EQ' || code === 'RIGHT') {
+          const selected = items[state.menuCursor];
+          if (selected) {
+            addKeyLog('=', 'normal');
+            selected.action();
+          }
+          return;
+        }
+        // Check if number key matches one of the menu items
+        const matchedIdx = items.findIndex(it => it.key === code);
+        if (matchedIdx !== -1) {
+          state.menuCursor = matchedIdx;
+          addKeyLog(`[${code}]`, 'normal');
+          items[matchedIdx].action();
+          return;
+        }
+      }
+
+      if (state.popupMode === 'CONST') {
         selectSciConst(code);
       } else if (state.popupMode === 'CONV') {
         selectUnitConv(code);
-      } else if (state.popupMode === 'SETUP') {
-        if (code === '1') { state.angleUnit = 'D'; closePopupMenu(); }
-        if (code === '2') { state.angleUnit = 'R'; closePopupMenu(); }
-        if (code === '3') { state.angleUnit = 'G'; closePopupMenu(); }
-        if (code === '4') { openPopupMenu('RECALL'); }
-        updateToolbarAngle();
-        renderAll();
+      } else if (state.popupMode === 'SETUP_FIX') {
+        if (['0','1','2','3','4','5','6','7','8','9'].includes(code)) {
+          addKeyLog(`[${code}] (Fix ${code})`, 'shift');
+          applyNumberFormat('FIX', parseInt(code, 10), code);
+        }
+      } else if (state.popupMode === 'SETUP_SCI') {
+        if (['0','1','2','3','4','5','6','7','8','9'].includes(code)) {
+          const sig = code === '0' ? 10 : parseInt(code, 10);
+          addKeyLog(`[${code}] (Sci ${sig})`, 'shift');
+          applyNumberFormat('SCI', sig, code);
+        }
       } else if (state.popupMode === 'RECALL') {
         closePopupMenu();
       } else if (state.popupMode === 'CALC') {
@@ -2280,6 +2618,10 @@
       toggleIndicator('indM', state.memory.M !== 0);
       toggleIndicator('bigIndM', state.memory.M !== 0);
       toggleIndicator('indSto', state.stoMode);
+      toggleIndicator('indFix', state.numberFormat === 'FIX');
+      toggleIndicator('bigIndFix', state.numberFormat === 'FIX');
+      toggleIndicator('indSci', state.numberFormat === 'SCI');
+      toggleIndicator('bigIndSci', state.numberFormat === 'SCI');
 
       document.getElementById('indAngle').textContent = state.angleUnit;
       document.getElementById('bigIndAngle').textContent = state.angleUnit;
@@ -2291,8 +2633,11 @@
 
       // 3. Render Result Line
       const formatted = formatSymbolicOrDecimal(state.currentNumeric, state.displayFormat);
-      document.getElementById('lcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? '0' : '');
-      document.getElementById('bigLcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? '0' : '');
+      const idleZero = (state.numberFormat === 'FIX' || state.numberFormat === 'SCI')
+        ? formatCleanDecimal(0)
+        : '0';
+      document.getElementById('lcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? idleZero : '');
+      document.getElementById('bigLcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? idleZero : '');
       document.getElementById('formatBadge').textContent = formatted.label;
 
       if (state.hoverZoomMode === 'LOUPE') {
@@ -2363,6 +2708,18 @@
     function updateToolbarAngle() {
       const map = { D: '度数法 (D)', R: '弧度法 (R)', G: 'グラジアン (G)' };
       document.getElementById('toolbarAngle').textContent = map[state.angleUnit];
+    }
+
+    function updateToolbarDigits() {
+      const el = document.getElementById('toolbarDigits');
+      if (!el) return;
+      if (state.numberFormat === 'FIX') {
+        el.textContent = `Fix ${state.numberFormatParam}`;
+      } else if (state.numberFormat === 'SCI') {
+        el.textContent = `Sci ${state.numberFormatParam}`;
+      } else {
+        el.textContent = `Norm${state.numberFormatParam}`;
+      }
     }
 
     // Automated Step-by-Step Classroom Demo Runner
