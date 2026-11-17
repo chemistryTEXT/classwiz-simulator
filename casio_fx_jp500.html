@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CASIO fx-JP500 CLASSWIZ - 教師用エミュレーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --shift-gold: #e5a93c;
+      --alpha-red: #e05263;
+      --base-blue: #38bdf8;
+      --lcd-bg: #cfd8c7;
+      --lcd-ink: #111812;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Carbon fiber / ClassWiz geometric weave texture */
+    .classwiz-body {
+      background-color: #36393f;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.12), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 5px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 5px);
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.75),
+        inset 0 2px 3px rgba(255, 255, 255, 0.25),
+        inset 0 -8px 16px rgba(0, 0, 0, 0.7),
+        0 0 0 6px #23262a,
+        0 0 0 8px #4a4e54;
+    }
+
+    /* Authentic bright greenish-silver monochrome LCD (Combined with subtle matrix grid) */
+    .lcd-screen {
+      color-scheme: light;
+      background-color: #cfd8c7 !important;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+        linear-gradient(165deg, #c7d2be 0%, #d8e1d2 50%, #c1ccb8 100%) !important;
+      background-size: 3px 3px, 3px 3px, 100% 100%;
+      box-shadow: 
+        inset 0 3px 6px rgba(0,0,0,0.28),
+        inset 0 0 12px rgba(0,0,0,0.08),
+        0 1px 0 rgba(255,255,255,0.2);
+      color: #111812 !important;
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+    }
+
+    /* Function key styling (Rows 2-5) */
+    .calc-btn-func {
+      background: linear-gradient(180deg, #32353b 0%, #1c1e22 100%);
+      box-shadow: 
+        0 3px 0 #0d0e11,
+        0 4px 5px rgba(0,0,0,0.45),
+        inset 0 1px 1px rgba(255,255,255,0.22);
+      border: 1px solid #16181b;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .calc-btn-func:active, .calc-btn-func.active-press {
+      transform: translateY(2px);
+      box-shadow: 
+        0 1px 0 #0d0e11,
+        0 2px 3px rgba(0,0,0,0.4),
+        inset 0 1px 1px rgba(255,255,255,0.15);
+    }
+
+    /* Main number/operator key styling (Rows 6-9) */
+    .calc-btn-num {
+      background: linear-gradient(180deg, #272a2f 0%, #141619 100%);
+      box-shadow: 
+        0 4px 0 #090a0c,
+        0 5px 7px rgba(0,0,0,0.5),
+        inset 0 1px 1px rgba(255,255,255,0.2);
+      border: 1px solid #111315;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .calc-btn-num:active, .calc-btn-num.active-press {
+      transform: translateY(3px);
+      box-shadow: 
+        0 1px 0 #090a0c,
+        0 2px 3px rgba(0,0,0,0.4),
+        inset 0 1px 1px rgba(255,255,255,0.1);
+    }
+
+    /* Yellow-orange DEL / AC buttons */
+    .calc-btn-yellow {
+      background: linear-gradient(180deg, #f5b923 0%, #d99708 100%);
+      box-shadow: 
+        0 4px 0 #785002,
+        0 5px 7px rgba(0,0,0,0.5),
+        inset 0 1px 2px rgba(255,255,255,0.5);
+      border: 1px solid #966503;
+      color: #15171a;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .calc-btn-yellow:active, .calc-btn-yellow.active-press {
+      transform: translateY(3px);
+      box-shadow: 
+        0 1px 0 #785002,
+        0 2px 3px rgba(0,0,0,0.4),
+        inset 0 1px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Round top control keys */
+    .calc-btn-round {
+      background: radial-gradient(circle at 35% 30%, #484c54, #1e2024 75%);
+      box-shadow: 
+        0 3px 0 #0d0e11,
+        0 4px 6px rgba(0,0,0,0.55),
+        inset 0 1px 1px rgba(255,255,255,0.28);
+      border: 1px solid #141619;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .calc-btn-round:active, .calc-btn-round.active-press {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0d0e11;
+    }
+
+    /* Highlight ring for teacher pointer mode */
+    .teacher-highlight {
+      outline: 3.5px solid #ef4444 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.75) !important;
+      z-index: 30;
+    }
+
+    /* =====================================================================
+       HOVER FOCUS & MAGNIFICATION FOR CLASSROOM PRESENTATION
+       ===================================================================== */
+    .hover-zoom-enabled .focus-unit {
+      position: relative;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+      transform-origin: center center;
+      z-index: 1;
+    }
+
+    /* Dim non-hovered keys slightly when hovering inside keypad for strong focus */
+    .hover-zoom-enabled.is-hovering-key .focus-unit:not(:hover) {
+      filter: brightness(0.78);
+    }
+
+    /* Direct 1.55x zoom on hovered key + its top SHIFT/ALPHA labels */
+    .hover-zoom-enabled .focus-unit:hover {
+      transform: scale(1.55) translateY(-2px);
+      z-index: 60 !important;
+      filter: brightness(1.08);
+    }
+
+    /* High-contrast floating backdrop behind the zoomed key & labels */
+    .hover-zoom-enabled .focus-unit:hover::before {
+      content: '';
+      position: absolute;
+      inset: -5px -6px;
+      background: rgba(20, 23, 28, 0.96);
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(56, 189, 248, 0.65);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* D-Pad directional button hover focus (uses CSS scale to preserve translate) */
+    .hover-zoom-enabled .dpad-focus {
+      transition: scale 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+    }
+    .hover-zoom-enabled .dpad-focus:hover {
+      scale: 1.42;
+      z-index: 60 !important;
+      outline: 2px solid #38bdf8;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.85), 0 0 14px rgba(56, 189, 248, 0.85) !important;
+    }
+
+    /* Optical Loupe (Area Magnifier) */
+    #calcLoupe {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 16px 35px rgba(0,0,0,0.85), 0 0 20px rgba(56, 189, 248, 0.6), inset 0 0 12px rgba(0,0,0,0.5);
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+      background-color: #2c2f35;
+    }
+    #calcLoupeInner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+
+    /* Blinking cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: var(--lcd-ink);
+      vertical-align: middle;
+      margin: 0 1px;
+      animation: blink 1s infinite;
+    }
+
+    /* Custom fraction layout on LCD */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.05;
+    }
+    .math-frac-num {
+      border-bottom: 1.8px solid #111812;
+      padding: 0 4px 1px;
+      min-width: 1.1em;
+      text-align: center;
+    }
+    .math-frac-den {
+      padding: 1px 4px 0;
+      min-width: 1.1em;
+      text-align: center;
+    }
+
+    /* Natural Square Root with top bar */
+    .math-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 1px;
+    }
+    .math-sqrt-sym {
+      font-weight: 800;
+      line-height: 1;
+      margin-right: -1px;
+    }
+    .math-sqrt-body {
+      border-top: 1.8px solid #111812;
+      padding: 0 3px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Natural Superscript box */
+    .math-sup {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: super;
+      font-size: 0.75em;
+      line-height: 1;
+      margin-left: 1px;
+    }
+
+    /* Template Placeholder Box (□ / ■) */
+    .lcd-box-empty {
+      display: inline-block;
+      width: 0.72em;
+      height: 0.85em;
+      border: 1.5px solid #111812;
+      vertical-align: middle;
+      margin: 0 1px;
+      background: transparent;
+    }
+    .lcd-box-active {
+      display: inline-block;
+      width: 0.72em;
+      height: 0.85em;
+      border: 1.5px solid #111812;
+      background-color: #111812;
+      vertical-align: middle;
+      margin: 0 1px;
+      animation: blink 1s infinite;
+    }
+
+    /* Sub-label styling */
+    .lbl-shift { color: var(--shift-gold); }
+    .lbl-alpha { color: var(--alpha-red); }
+    .lbl-base  { color: var(--base-blue); }
+
+    /* Custom scrollbar for key history */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.15); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- TOP TEACHER TOOLBAR -->
+  <header class="bg-slate-800/90 border-b border-slate-700 px-4 py-2.5 sticky top-0 z-40 backdrop-blur">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2.5 py-1 rounded-md text-xs font-bold tracking-wider">
+          教師用プロジェクター対応
+        </span>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          CASIO <span class="font-mono text-amber-400">fx-JP500</span> <span class="text-xs font-normal text-slate-400 hidden sm:inline">CLASSWIZ 関数電卓シミュレーター</span>
+        </h1>
+      </div>
+
+      <!-- Teacher Controls -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <button id="btnToggleHoverZoom" onclick="cycleHoverZoomMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/50 hover:bg-sky-500/30 transition font-bold">
+          <span>🔍</span> ホバー拡大: <span id="hoverZoomStateText">ボタン拡大 (ON)</span>
+        </button>
+
+        <button id="btnTogglePointer" onclick="togglePointerMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 transition font-medium">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" id="pointerDot"></span>
+          押下ボタン強調: <span id="pointerStateText">ON</span>
+        </button>
+
+        <button id="btnToggleSound" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 border border-slate-600 hover:bg-slate-600 transition font-medium">
+          <span id="soundIcon">🔊</span> 操作音: <span id="soundStateText">ON</span>
+        </button>
+
+        <button onclick="toggleAngleUnit()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 border border-slate-600 hover:bg-slate-600 transition font-medium">
+          角度単位: <span id="toolbarAngle" class="font-bold text-amber-400">度数法 (D)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: AUTHENTIC CASIO fx-JP500 HARDWARE -->
+    <div class="lg:col-span-5 flex flex-col items-center">
+      <div id="calculatorBody" class="classwiz-body hover-zoom-enabled w-full max-w-[385px] rounded-[36px] p-4 sm:p-5 relative select-none border border-slate-600/40">
+
+        <!-- Optical Magnifier Loupe (Active in Loupe Mode) -->
+        <div id="calcLoupe">
+          <div id="calcLoupeInner"></div>
+        </div>
+
+        <!-- TOP BRANDING & SOLAR PANEL -->
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="leading-tight">
+            <div class="text-white font-extrabold text-lg tracking-widest">CASIO</div>
+            <div class="text-slate-200 font-semibold text-xs tracking-wider mt-0.5">fx-JP500</div>
+            <div class="text-[11px] font-bold tracking-[0.18em] bg-gradient-to-r from-rose-300 via-pink-400 to-amber-300 bg-clip-text text-transparent">
+              CLASSWIZ
+            </div>
+          </div>
+          <!-- Solar Panel -->
+          <div class="w-36 h-10 rounded-md bg-gradient-to-b from-[#2b1e16] via-[#3a281d] to-[#241811] border-2 border-[#23262b] shadow-inner flex items-center justify-evenly p-1 relative overflow-hidden">
+            <div class="w-px h-full bg-amber-900/40"></div>
+            <div class="w-px h-full bg-amber-900/40"></div>
+            <div class="w-px h-full bg-amber-900/40"></div>
+            <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/10 pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- LCD DISPLAY BEZEL -->
+        <div class="bg-[#23262a] p-2.5 rounded-xl shadow-inner border border-slate-700/60 mb-3">
+          <div id="mainLcd" class="lcd-screen w-full h-[128px] rounded-lg px-2.5 py-1.5 flex flex-col justify-between relative overflow-hidden">
+            <!-- Status Bar -->
+            <div class="flex items-center justify-between text-[10px] font-bold tracking-tight border-b border-black/15 pb-0.5 select-none text-[#111812]">
+              <div class="flex items-center gap-1.5">
+                <span id="indShift" class="px-1 rounded bg-[#111812] text-[#cfd8c7] opacity-15">S</span>
+                <span id="indAlpha" class="px-1 rounded bg-[#111812] text-[#cfd8c7] opacity-15">A</span>
+                <span id="indM" class="px-1 opacity-15">M</span>
+                <span id="indSto" class="px-1 opacity-15">STO</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-1 bg-[#111812] text-[#cfd8c7] rounded text-[9px]">√■</span>
+                <span id="indAngle" class="px-1 bg-[#111812] text-[#cfd8c7] rounded">D</span>
+                <span id="indFix" class="opacity-15">FIX</span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#111812]" title="Solar active"></span>
+              </div>
+            </div>
+
+            <!-- Expression Line (Natural Textbook Display) -->
+            <div id="lcdExpr" class="text-base sm:text-lg font-bold tracking-tight leading-snug overflow-x-auto whitespace-nowrap py-0.5 min-h-[42px] flex items-center text-[#111812]">
+              <span class="cursor-blink"></span>
+            </div>
+
+            <!-- Result Line (Bottom Right) -->
+            <div id="lcdResult" class="text-right text-xl sm:text-2xl font-extrabold tracking-tight leading-none min-h-[28px] truncate text-[#111812]">
+              0
+            </div>
+
+            <!-- On-Screen Popup Overlay (OPTN / CONST / CONV / SETUP / CALC) -->
+            <div id="lcdPopup" class="hidden absolute inset-0 bg-[#cfd8c7] text-[#111812] z-20 p-2 flex-col justify-between text-xs font-bold">
+              <div id="lcdPopupTitle" class="bg-[#111812] text-[#cfd8c7] px-1.5 py-0.5 rounded text-[11px] flex justify-between">
+                <span>MENU</span>
+                <span>[AC]:戻る</span>
+              </div>
+              <div id="lcdPopupBody" class="flex-1 overflow-y-auto py-1 space-y-0.5 text-[11px] leading-tight"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 1: ROUND CONTROL KEYS & OVAL D-PAD -->
+        <div class="grid grid-cols-12 items-center gap-1 mb-1.5 px-1">
+          <!-- Left two round buttons: SHIFT & ALPHA -->
+          <div class="col-span-4 flex justify-around items-center">
+            <div class="focus-unit flex flex-col items-center">
+              <span class="text-[9px] font-bold lbl-shift tracking-tight mb-0.5">SHIFT</span>
+              <button data-key="SHIFT" onclick="pressKey('SHIFT', 'SHIFT', this)" class="calc-btn-round w-9 h-9 rounded-full"></button>
+            </div>
+            <div class="focus-unit flex flex-col items-center">
+              <span class="text-[9px] font-bold lbl-alpha tracking-tight mb-0.5">ALPHA</span>
+              <button data-key="ALPHA" onclick="pressKey('ALPHA', 'ALPHA', this)" class="calc-btn-round w-9 h-9 rounded-full"></button>
+            </div>
+          </div>
+
+          <!-- Center D-Pad -->
+          <div class="col-span-4 flex justify-center">
+            <div class="relative w-24 h-16 bg-[#1b1d21] rounded-full border border-slate-700 shadow-inner flex items-center justify-center">
+              <!-- Up -->
+              <button data-key="UP" onclick="pressKey('UP', '▲', this)" class="calc-btn-func dpad-focus absolute top-0.5 left-1/2 -translate-x-1/2 w-9 h-5 rounded-t-full text-[9px] text-slate-300 flex items-center justify-center">▲</button>
+              <!-- Down -->
+              <button data-key="DOWN" onclick="pressKey('DOWN', '▼', this)" class="calc-btn-func dpad-focus absolute bottom-0.5 left-1/2 -translate-x-1/2 w-9 h-5 rounded-b-full text-[9px] text-slate-300 flex items-center justify-center">▼</button>
+              <!-- Left -->
+              <button data-key="LEFT" onclick="pressKey('LEFT', '◀', this)" class="calc-btn-func dpad-focus absolute left-0.5 top-1/2 -translate-y-1/2 w-6 h-8 rounded-l-full text-[9px] text-slate-300 flex items-center justify-center">◀</button>
+              <!-- Right -->
+              <button data-key="RIGHT" onclick="pressKey('RIGHT', '▶', this)" class="calc-btn-func dpad-focus absolute right-0.5 top-1/2 -translate-y-1/2 w-6 h-8 rounded-r-full text-[9px] text-slate-300 flex items-center justify-center">▶</button>
+              <div class="w-4 h-4 rounded-full bg-[#24272c] pointer-events-none"></div>
+            </div>
+          </div>
+
+          <!-- Right two round buttons: MENU/SETUP & ON -->
+          <div class="col-span-4 flex justify-around items-center">
+            <div class="focus-unit flex flex-col items-center">
+              <div class="text-[8.5px] font-bold leading-none mb-0.5 flex gap-0.5">
+                <span class="text-slate-200">MENU</span>
+                <span class="lbl-shift">SETUP</span>
+              </div>
+              <button data-key="MENU" onclick="pressKey('MENU', 'MENU', this)" class="calc-btn-round w-9 h-9 rounded-full"></button>
+            </div>
+            <div class="focus-unit flex flex-col items-center">
+              <span class="text-[9px] font-bold text-slate-200 tracking-tight mb-0.5">ON</span>
+              <button data-key="ON" onclick="pressKey('ON', 'ON', this)" class="calc-btn-round w-9 h-9 rounded-full"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 2: 4 FUNCTION KEYS FLANKING BOTTOM OF D-PAD (OPTN, CALC, ∫dx, x) -->
+        <div class="grid grid-cols-6 gap-1.5 mb-1.5">
+          <!-- OPTN -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] flex justify-between px-0.5"></div>
+            <button data-key="OPTN" onclick="pressKey('OPTN', 'OPTN', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">OPTN</button>
+          </div>
+          <!-- CALC -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">SOLVE</span>
+              <span class="lbl-alpha">=</span>
+            </div>
+            <button data-key="CALC" onclick="pressKey('CALC', 'CALC', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">CALC</button>
+          </div>
+          <!-- Center spacer under D-Pad -->
+          <div class="col-span-2"></div>
+          <!-- Integral / d/dx -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">d/dx</span>
+              <span class="lbl-alpha">:</span>
+            </div>
+            <button data-key="INT" onclick="pressKey('INT', '∫dx', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">∫<span class="text-[9px]">□</span></button>
+          </div>
+          <!-- Variable x / Sigma -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center px-0.5">
+              <span class="lbl-shift">Σ(</span>
+            </div>
+            <button data-key="VARX" onclick="pressKey('VARX', 'x', this)" class="calc-btn-func h-7 rounded-md text-white font-serif italic font-bold text-sm">x</button>
+          </div>
+        </div>
+
+        <!-- ROW 3: 6 BLACK FUNCTION KEYS (Fraction, Sqrt, x^2, x^y, log, ln) -->
+        <div class="grid grid-cols-6 gap-1.5 mb-1.5">
+          <!-- Fraction -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">■ ■/□</span>
+              <span class="lbl-alpha">÷R</span>
+            </div>
+            <button data-key="FRAC" onclick="pressKey('FRAC', '■/□', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">■/□</button>
+          </div>
+          <!-- Sqrt -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">³√■</span>
+            </div>
+            <button data-key="SQRT" onclick="pressKey('SQRT', '√■', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">√■</button>
+          </div>
+          <!-- x^2 -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">x³</span>
+              <span class="lbl-base">DEC</span>
+            </div>
+            <button data-key="SQ" onclick="pressKey('SQ', 'x²', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs"><span class="italic font-serif">x</span>²</button>
+          </div>
+          <!-- x^■ -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">ⁿ√■</span>
+              <span class="lbl-base">HEX</span>
+            </div>
+            <button data-key="POW" onclick="pressKey('POW', 'x^■', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs"><span class="italic font-serif">x</span><sup>■</sup></button>
+          </div>
+          <!-- log -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">10<sup>■</sup></span>
+              <span class="lbl-base">BIN</span>
+            </div>
+            <button data-key="LOG" onclick="pressKey('LOG', 'log', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">log</button>
+          </div>
+          <!-- ln -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">e<sup>■</sup></span>
+              <span class="lbl-base">OCT</span>
+            </div>
+            <button data-key="LN" onclick="pressKey('LN', 'ln', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">ln</button>
+          </div>
+        </div>
+
+        <!-- ROW 4: 6 BLACK FUNCTION KEYS ((-), °'", x^-1, sin, cos, tan) -->
+        <div class="grid grid-cols-6 gap-1.5 mb-1.5">
+          <!-- (-) -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">log<sub>■</sub>□</span>
+              <span class="lbl-alpha">A</span>
+            </div>
+            <button data-key="NEG" onclick="pressKey('NEG', '(-)', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">(−)</button>
+          </div>
+          <!-- ° ' " / FACT -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">FACT</span>
+              <span class="lbl-alpha">B</span>
+            </div>
+            <button data-key="DMS" onclick="pressKey('DMS', '° ′ ″', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">° ′ ″</button>
+          </div>
+          <!-- x^-1 / x! -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">x!</span>
+              <span class="lbl-alpha">C</span>
+            </div>
+            <button data-key="INV" onclick="pressKey('INV', 'x⁻¹', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs"><span class="italic font-serif">x</span>⁻¹</button>
+          </div>
+          <!-- sin -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">sin⁻¹</span>
+              <span class="lbl-alpha">D</span>
+            </div>
+            <button data-key="SIN" onclick="pressKey('SIN', 'sin', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">sin</button>
+          </div>
+          <!-- cos -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">cos⁻¹</span>
+              <span class="lbl-alpha">E</span>
+            </div>
+            <button data-key="COS" onclick="pressKey('COS', 'cos', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">cos</button>
+          </div>
+          <!-- tan -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">tan⁻¹</span>
+              <span class="lbl-alpha">F</span>
+            </div>
+            <button data-key="TAN" onclick="pressKey('TAN', 'tan', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">tan</button>
+          </div>
+        </div>
+
+        <!-- ROW 5: 6 BLACK FUNCTION KEYS (STO, ENG, (, ), S⇔D, M+) -->
+        <div class="grid grid-cols-6 gap-1.5 mb-2.5">
+          <!-- STO -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-center px-0.5">
+              <span class="lbl-shift">RECALL</span>
+            </div>
+            <button data-key="STO" onclick="pressKey('STO', 'STO', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">STO</button>
+          </div>
+          <!-- ENG -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">←</span>
+              <span class="lbl-alpha italic">i</span>
+            </div>
+            <button data-key="ENG" onclick="pressKey('ENG', 'ENG', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">ENG</button>
+          </div>
+          <!-- ( -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center px-0.5">
+              <span class="lbl-shift">Abs</span>
+            </div>
+            <button data-key="LPAREN" onclick="pressKey('LPAREN', '(', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">(</button>
+          </div>
+          <!-- ) -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">,</span>
+              <span class="lbl-alpha">x</span>
+            </div>
+            <button data-key="RPAREN" onclick="pressKey('RPAREN', ')', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-xs">)</button>
+          </div>
+          <!-- S⇔D -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[7.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">a b/c⇔d/c</span>
+              <span class="lbl-alpha">y</span>
+            </div>
+            <button data-key="SD" onclick="pressKey('SD', 'S⇔D', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">S⇔D</button>
+          </div>
+          <!-- M+ -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">M−</span>
+              <span class="lbl-alpha">M</span>
+            </div>
+            <button data-key="MPLUS" onclick="pressKey('MPLUS', 'M+', this)" class="calc-btn-func h-7 rounded-md text-white font-bold text-[11px]">M+</button>
+          </div>
+        </div>
+
+        <!-- ROWS 6-9: 5 LARGE NUMBER & OPERATOR KEYS -->
+        <div class="grid grid-cols-5 gap-2 px-0.5">
+          <!-- ROW 6: 7, 8, 9, DEL, AC -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">科学定数</span></div>
+            <button data-key="7" onclick="pressKey('7', '7', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">7</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">単位換算</span></div>
+            <button data-key="8" onclick="pressKey('8', '8', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">8</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">RESET</span></div>
+            <button data-key="9" onclick="pressKey('9', '9', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">9</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">INS</span>
+              <span class="lbl-alpha">UNDO</span>
+            </div>
+            <button data-key="DEL" onclick="pressKey('DEL', 'DEL', this)" class="calc-btn-yellow h-9 rounded-lg font-extrabold text-sm tracking-tight">DEL</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">OFF</span></div>
+            <button data-key="AC" onclick="pressKey('AC', 'AC', this)" class="calc-btn-yellow h-9 rounded-lg font-extrabold text-sm tracking-tight">AC</button>
+          </div>
+
+          <!-- ROW 7: 4, 5, 6, ×, ÷ -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="4" onclick="pressKey('4', '4', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">4</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="5" onclick="pressKey('5', '5', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">5</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="6" onclick="pressKey('6', '6', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">6</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">nPr</span>
+              <span class="lbl-alpha">GCD</span>
+            </div>
+            <button data-key="MUL" onclick="pressKey('MUL', '×', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">×</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">nCr</span>
+              <span class="lbl-alpha">LCM</span>
+            </div>
+            <button data-key="DIV" onclick="pressKey('DIV', '÷', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">÷</button>
+          </div>
+
+          <!-- ROW 8: 1, 2, 3, +, - -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="1" onclick="pressKey('1', '1', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">1</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="2" onclick="pressKey('2', '2', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">2</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5"></div>
+            <button data-key="3" onclick="pressKey('3', '3', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">3</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">Pol</span></div>
+            <button data-key="ADD" onclick="pressKey('ADD', '+', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">+</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">Rec</span></div>
+            <button data-key="SUB" onclick="pressKey('SUB', '−', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">−</button>
+          </div>
+
+          <!-- ROW 9: 0, ., ×10^x, Ans, = -->
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-center"><span class="lbl-shift">Rnd</span></div>
+            <button data-key="0" onclick="pressKey('0', '0', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">0</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[7.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">Ran#</span>
+              <span class="lbl-alpha">RanInt</span>
+            </div>
+            <button data-key="DOT" onclick="pressKey('DOT', '.', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">.</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[9px] font-bold flex justify-between px-1">
+              <span class="lbl-shift">π</span>
+              <span class="lbl-alpha italic">e</span>
+            </div>
+            <button data-key="EXP" onclick="pressKey('EXP', '×10ˣ', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-xs">×10<sup><span class="italic font-serif">x</span></sup></button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[7.5px] font-bold flex justify-between px-0.5">
+              <span class="lbl-shift">%</span>
+              <span class="lbl-alpha">PreAns</span>
+            </div>
+            <button data-key="ANS" onclick="pressKey('ANS', 'Ans', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-sm">Ans</button>
+          </div>
+          <div class="focus-unit flex flex-col">
+            <div class="h-3.5 text-[9px] font-bold flex justify-center"><span class="lbl-shift">≈</span></div>
+            <button data-key="EQ" onclick="pressKey('EQ', '=', this)" class="calc-btn-num h-9 rounded-lg text-white font-bold text-lg">=</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: SIMPLE ENLARGED LCD SCREEN -->
+    <div class="lg:col-span-7 flex flex-col gap-4 lg:sticky lg:top-16">
+
+      <!-- SIMPLE LARGE LCD MIRROR -->
+      <div class="bg-[#23262a] p-4 sm:p-5 rounded-3xl shadow-2xl border-2 border-slate-700">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5 px-1">
+          <span class="font-bold tracking-wider text-slate-300">拡大画面 (CASIO fx-JP500)</span>
+          <span id="formatBadge" class="font-mono text-amber-400">標準表示 (MathIO)</span>
+        </div>
+
+        <!-- Enlarged LCD Screen (Exact same style & layout as real LCD, scaled up) -->
+        <div class="lcd-screen w-full h-[240px] sm:h-[270px] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <!-- Enlarged Status Bar -->
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold border-b border-black/15 pb-2 text-[#111812]">
+            <div class="flex items-center gap-2.5">
+              <span id="bigIndShift" class="px-2 py-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">S</span>
+              <span id="bigIndAlpha" class="px-2 py-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">A</span>
+              <span id="bigIndM" class="px-2 py-0.5 opacity-15">M</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 bg-[#111812] text-[#cfd8c7] rounded text-xs">√■</span>
+              <span id="bigIndAngle" class="px-2 py-0.5 bg-[#111812] text-[#cfd8c7] rounded">D</span>
+              <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#111812]"></span>
+            </div>
+          </div>
+
+          <!-- Enlarged Expression Input -->
+          <div id="bigLcdExpr" class="text-3xl sm:text-4xl font-bold tracking-wide py-3 overflow-x-auto whitespace-nowrap flex items-center min-h-[96px] text-[#111812]">
+            <span class="cursor-blink"></span>
+          </div>
+
+          <!-- Enlarged Output Result -->
+          <div class="flex items-baseline justify-between pt-2">
+            <span id="bigLcdHint" class="text-xs sm:text-sm font-bold text-[#111812]/70"></span>
+            <div id="bigLcdResult" class="text-right text-4xl sm:text-6xl font-extrabold tracking-tight text-[#111812] ml-auto">
+              0
+            </div>
+          </div>
+
+          <!-- Enlarged Popup Mirror -->
+          <div id="bigLcdPopup" class="hidden absolute inset-0 bg-[#cfd8c7] text-[#111812] z-20 p-5 flex-col justify-between text-base font-bold">
+            <div id="bigLcdPopupTitle" class="bg-[#111812] text-[#cfd8c7] px-3 py-1 rounded text-sm flex justify-between">
+              <span>MENU</span>
+              <span>[AC]:戻る</span>
+            </div>
+            <div id="bigLcdPopupBody" class="flex-1 overflow-y-auto py-2 space-y-1 text-base leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE HOVER FOCUS MAGNIFIER BAR (Shows zoomed key & sub-labels when hovering) -->
+      <div id="hoverFocusPanel" class="bg-slate-800/90 border border-sky-500/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 min-h-[84px] shadow-lg transition-all">
+        <div class="flex items-center gap-4">
+          <!-- 2x Magnified Key Clone Slot -->
+          <div id="hoverCloneBox" class="w-24 h-16 rounded-xl bg-[#1b1e24] border border-slate-600/80 flex items-center justify-center p-1.5 shrink-0 shadow-inner">
+            <span class="text-xs text-slate-500 font-bold">マウスホバー</span>
+          </div>
+          <!-- Key Function Breakdown -->
+          <div class="flex flex-col justify-center">
+            <div class="text-xs text-sky-400 font-bold tracking-wider mb-1 flex items-center gap-1.5">
+              <span>🔍 フォーカス中のボタン拡大</span>
+              <span id="hoverActiveModeTag" class="hidden px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
+            </div>
+            <div id="hoverKeyDetails" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+              <span class="text-slate-400 text-xs">電卓のボタンにマウスを合わせると、ここにも大きく拡大表示されます</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPACT KEY LOG BAR -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto py-1 flex-1" id="keyLogContainer">
+          <span class="text-xs text-slate-400">押したボタンの履歴がここに表示されます</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="keyCountBadge" class="text-xs bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full font-mono">0</span>
+          <button onclick="clearKeyLog()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition">
+            クリア
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT FOR CASIO fx-JP500 EMULATOR
+    // =========================================================================
+    const state = {
+      tokens: [],           // Array of token strings/objects representing expression
+      cursor: 0,            // Current insertion index in state.tokens
+      shift: false,         // SHIFT modifier active
+      alpha: false,         // ALPHA modifier active
+      stoMode: false,       // Waiting for variable key to store into
+      rclMode: false,       // Waiting for variable key to recall from
+      angleUnit: 'D',       // 'D' (Deg), 'R' (Rad), 'G' (Gra)
+      lastResult: 0,        // Ans value
+      preAns: 0,            // PreAns value
+      currentNumeric: 0,    // Current evaluated numeric result
+      hasEvaluated: false,  // True immediately after pressing '='
+      displayFormat: 'EXACT', // 'EXACT' | 'DEC' | 'FACT' | 'DMS' | 'MIXED'
+      engExponent: 0,       // Engineering notation shift
+      memory: { M: 0, A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, x: 2, y: 0 },
+      keyLog: [],           // Array of pressed button objects for teacher display
+      pointerHighlight: true,
+      soundEnabled: true,
+      hoverZoomMode: 'KEY', // 'KEY' (1.55x button pop-out) | 'LOUPE' (2.1x area lens) | 'OFF'
+      popupMode: null       // null | 'OPTN' | 'CONST' | 'CONV' | 'SETUP' | 'CALC'
+    };
+
+    // =========================================================================
+    // HOVER FOCUS & LOUPE MAGNIFICATION LOGIC
+    // =========================================================================
+    function cycleHoverZoomMode() {
+      const modes = ['KEY', 'LOUPE', 'OFF'];
+      state.hoverZoomMode = modes[(modes.indexOf(state.hoverZoomMode) + 1) % modes.length];
+
+      const calcBody = document.getElementById('calculatorBody');
+      const stateText = document.getElementById('hoverZoomStateText');
+      const loupe = document.getElementById('calcLoupe');
+
+      if (state.hoverZoomMode === 'KEY') {
+        calcBody.classList.add('hover-zoom-enabled');
+        loupe.style.display = 'none';
+        stateText.textContent = 'ボタン拡大 (ON)';
+      } else if (state.hoverZoomMode === 'LOUPE') {
+        calcBody.classList.remove('hover-zoom-enabled', 'is-hovering-key');
+        stateText.textContent = '周辺ルーペ (2.1倍)';
+        rebuildLoupeClone();
+      } else {
+        calcBody.classList.remove('hover-zoom-enabled', 'is-hovering-key');
+        loupe.style.display = 'none';
+        stateText.textContent = 'OFF';
+      }
+    }
+
+    function rebuildLoupeClone() {
+      const calcBody = document.getElementById('calculatorBody');
+      const loupeInner = document.getElementById('calcLoupeInner');
+      if (!calcBody || !loupeInner) return;
+      loupeInner.innerHTML = '';
+      const clone = calcBody.cloneNode(true);
+      clone.removeAttribute('id');
+      const nestedLoupe = clone.querySelector('#calcLoupe');
+      if (nestedLoupe) nestedLoupe.remove();
+      clone.style.width = `${calcBody.offsetWidth}px`;
+      clone.style.height = `${calcBody.offsetHeight}px`;
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+      loupeInner.appendChild(clone);
+    }
+
+    function initHoverFocusSystem() {
+      const calcBody = document.getElementById('calculatorBody');
+      const loupe = document.getElementById('calcLoupe');
+      const loupeInner = document.getElementById('calcLoupeInner');
+      const cloneBox = document.getElementById('hoverCloneBox');
+      const detailsEl = document.getElementById('hoverKeyDetails');
+
+      // Attach hover listeners to every key unit & D-Pad button
+      const units = calcBody.querySelectorAll('.focus-unit, .dpad-focus');
+      units.forEach(unit => {
+        unit.addEventListener('mouseenter', () => {
+          if (state.hoverZoomMode === 'KEY') {
+            calcBody.classList.add('is-hovering-key');
+          }
+          updateHoverFocusPanel(unit, cloneBox, detailsEl);
+        });
+        unit.addEventListener('mouseleave', () => {
+          calcBody.classList.remove('is-hovering-key');
+        });
+      });
+
+      // Optical Loupe mouse tracking
+      const zoomFactor = 2.1;
+      const loupeRadius = 85; // 170px / 2
+
+      calcBody.addEventListener('mousemove', (e) => {
+        if (state.hoverZoomMode !== 'LOUPE') return;
+        const rect = calcBody.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        loupe.style.display = 'block';
+        loupe.style.left = `${x - loupeRadius}px`;
+        loupe.style.top = `${y - loupeRadius - 10}px`;
+
+        loupeInner.style.transform = `translate(${loupeRadius - x * zoomFactor}px, ${loupeRadius - (y - 10) * zoomFactor}px) scale(${zoomFactor})`;
+      });
+
+      calcBody.addEventListener('mouseleave', () => {
+        loupe.style.display = 'none';
+        calcBody.classList.remove('is-hovering-key');
+      });
+    }
+
+    function updateHoverFocusPanel(unit, cloneBox, detailsEl) {
+      const btn = unit.tagName === 'BUTTON' ? unit : unit.querySelector('button');
+      if (!btn) return;
+
+      const mainLabel = btn.textContent.trim() || btn.getAttribute('data-key') || '';
+      const shiftSpan = unit.querySelector('.lbl-shift');
+      const alphaSpan = unit.querySelector('.lbl-alpha');
+      const baseSpan = unit.querySelector('.lbl-base');
+
+      const shiftLabel = shiftSpan ? shiftSpan.textContent.trim() : '';
+      const alphaLabel = alphaSpan ? alphaSpan.textContent.trim() : '';
+      const baseLabel = baseSpan ? baseSpan.textContent.trim() : '';
+
+      // Render scaled visual clone in the left preview box
+      cloneBox.innerHTML = '';
+      const visualClone = unit.cloneNode(true);
+      visualClone.classList.remove('focus-unit', 'dpad-focus', 'absolute');
+      visualClone.style.position = 'static';
+      visualClone.style.transform = 'scale(1.25)';
+      visualClone.style.pointerEvents = 'none';
+      const cloneBtn = visualClone.tagName === 'BUTTON' ? visualClone : visualClone.querySelector('button');
+      if (cloneBtn) {
+        cloneBtn.removeAttribute('onclick');
+        cloneBtn.classList.remove('teacher-highlight', 'active-press');
+        if (visualClone.tagName === 'BUTTON') {
+          cloneBtn.style.position = 'static';
+          cloneBtn.style.transform = 'scale(1.35)';
+        } else {
+          cloneBtn.style.minWidth = '48px';
+        }
+      }
+      cloneBox.appendChild(visualClone);
+
+      // Build clear badges for Normal / SHIFT / ALPHA functions
+      let badgesHtml = `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-700 text-white font-bold border ${!state.shift && !state.alpha ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-600'}">
+          <span class="text-[11px] text-slate-300 font-normal">通常:</span>
+          <span class="text-base">${mainLabel}</span>
+        </span>
+      `;
+
+      if (shiftLabel) {
+        badgesHtml += `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold border ${state.shift ? 'border-amber-400 ring-2 ring-amber-400/40 scale-105' : 'border-amber-500/40'}">
+            <span class="text-[11px] text-amber-400/80">SHIFT:</span>
+            <span class="text-base">${shiftLabel}</span>
+          </span>
+        `;
+      }
+
+      if (alphaLabel) {
+        badgesHtml += `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-bold border ${state.alpha ? 'border-rose-400 ring-2 ring-rose-400/40 scale-105' : 'border-rose-500/40'}">
+            <span class="text-[11px] text-rose-400/80">ALPHA:</span>
+            <span class="text-base">${alphaLabel}</span>
+          </span>
+        `;
+      }
+
+      if (baseLabel) {
+        badgesHtml += `
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-bold border border-sky-500/30 text-xs">
+            <span>基数: ${baseLabel}</span>
+          </span>
+        `;
+      }
+
+      detailsEl.innerHTML = badgesHtml;
+    }
+
+    // Audio Context for authentic soft calculator click
+    let audioCtx = null;
+    function playClickSound(freq = 920) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // SCIENTIFIC CONSTANTS & UNIT CONVERSIONS (fx-JP500 Built-in)
+    // =========================================================================
+    const SCI_CONSTANTS = [
+      { id: '1', sym: 'mp', name: '陽子質量 (mp)', val: 1.672621898e-27 },
+      { id: '2', sym: 'mn', name: '中性子質量 (mn)', val: 1.674927471e-27 },
+      { id: '3', sym: 'me', name: '電子質量 (me)', val: 9.10938356e-31 },
+      { id: '4', sym: 'h',  name: 'プランク定数 (h)', val: 6.62607004e-34 },
+      { id: '5', sym: 'c₀', name: '真空中の光速 (c₀)', val: 299792458 },
+      { id: '6', sym: 'NA', name: 'アボガドロ定数 (NA)', val: 6.022140857e23 },
+      { id: '7', sym: 'R',  name: '気体定数 (R)', val: 8.3144598 },
+      { id: '8', sym: 'g',  name: '標準重力加速度 (g)', val: 9.80665 },
+      { id: '9', sym: 'G',  name: '万有引力定数 (G)', val: 6.67408e-11 }
+    ];
+
+    const UNIT_CONVERSIONS = [
+      { id: '1', label: 'in ▶ cm (インチ→センチ)', factor: 2.54 },
+      { id: '2', label: 'cm ▶ in (センチ→インチ)', factor: 1 / 2.54 },
+      { id: '3', label: 'ft ▶ m (フィート→メートル)', factor: 0.3048 },
+      { id: '4', label: 'mile ▶ km (マイル→キロ)', factor: 1.609344 },
+      { id: '5', label: 'km/h ▶ m/s (時速→秒速)', factor: 1 / 3.6 },
+      { id: '6', label: 'atm ▶ Pa (気圧→パスカル)', factor: 101325 },
+      { id: '7', label: 'cal ▶ J (カロリー→ジュール)', factor: 4.184 }
+    ];
+
+    // =========================================================================
+    // MAIN BUTTON PRESS DISPATCHER
+    // =========================================================================
+    function pressKey(code, rawLabel, btnElement) {
+      playClickSound(code === 'AC' || code === 'EQ' ? 740 : 980);
+
+      // Visual press & Teacher Laser Highlight
+      highlightButton(btnElement || document.querySelector(`[data-key="${code}"]`));
+
+      // Determine effective label for Key Log
+      let logType = 'normal';
+      let logText = rawLabel;
+
+      if (code === 'SHIFT') {
+        state.shift = !state.shift;
+        state.alpha = false;
+        addKeyLog('SHIFT', 'shift');
+        renderAll();
+        return;
+      }
+      if (code === 'ALPHA') {
+        state.alpha = !state.alpha;
+        state.shift = false;
+        addKeyLog('ALPHA', 'alpha');
+        renderAll();
+        return;
+      }
+
+      // If a popup menu is active on the LCD, handle menu selection
+      if (state.popupMode) {
+        handlePopupKey(code, rawLabel);
+        return;
+      }
+
+      // If STO or RECALL is waiting for a variable slot (A, B, C, D, E, F, x, y, M)
+      const varSlotMap = { NEG: 'A', DMS: 'B', INV: 'C', SIN: 'D', COS: 'E', TAN: 'F', RPAREN: 'x', SD: 'y', MPLUS: 'M', VARX: 'x' };
+      if (state.stoMode && varSlotMap[code]) {
+        const vName = varSlotMap[code];
+        const val = state.hasEvaluated ? state.currentNumeric : evaluateTokens(state.tokens);
+        if (!isNaN(val)) {
+          state.memory[vName] = val;
+          state.currentNumeric = val;
+          state.hasEvaluated = true;
+          addKeyLog(`→${vName}`, 'alpha');
+          document.getElementById('bigLcdHint').textContent = `メモリ ${vName} に保存しました`;
+        }
+        state.stoMode = false;
+        state.shift = false;
+        state.alpha = false;
+        renderAll();
+        return;
+      }
+
+      // Check SHIFTed or ALPHAed actions
+      const isShift = state.shift;
+      const isAlpha = state.alpha;
+      state.shift = false;
+      state.alpha = false;
+
+      if (isShift) {
+        handleShiftKey(code, rawLabel);
+        renderAll();
+        return;
+      }
+
+      if (isAlpha) {
+        handleAlphaKey(code, rawLabel);
+        renderAll();
+        return;
+      }
+
+      // Normal Unmodified Key Press
+      addKeyLog(logText, logType);
+      handleStandardKey(code);
+      renderAll();
+    }
+
+    // =========================================================================
+    // STANDARD KEYS (NO SHIFT / NO ALPHA)
+    // =========================================================================
+    function handleStandardKey(code) {
+      document.getElementById('bigLcdHint').textContent = '';
+
+      switch (code) {
+        case 'ON':
+        case 'AC':
+          state.tokens = [];
+          state.cursor = 0;
+          state.currentNumeric = 0;
+          state.hasEvaluated = false;
+          state.displayFormat = 'EXACT';
+          state.stoMode = false;
+          state.popupMode = null;
+          break;
+
+        case 'DEL':
+          if (state.hasEvaluated) {
+            state.hasEvaluated = false;
+          } else if (state.cursor > 0) {
+            deleteAtCursor();
+          }
+          break;
+
+        case 'LEFT':
+          if (state.hasEvaluated) {
+            state.hasEvaluated = false;
+            state.cursor = state.tokens.length;
+          } else if (state.cursor > 0) {
+            state.cursor--;
+          }
+          break;
+
+        case 'RIGHT':
+          if (state.hasEvaluated) {
+            state.hasEvaluated = false;
+            state.cursor = 0;
+          } else if (state.cursor < state.tokens.length) {
+            state.cursor++;
+          }
+          break;
+
+        case 'UP':
+          state.hasEvaluated = false;
+          moveCursorUpDown('UP');
+          break;
+
+        case 'DOWN':
+          state.hasEvaluated = false;
+          moveCursorUpDown('DOWN');
+          break;
+
+        case '0': case '1': case '2': case '3': case '4':
+        case '5': case '6': case '7': case '8': case '9':
+          if (state.hasEvaluated) {
+            state.tokens = [];
+            state.cursor = 0;
+            state.hasEvaluated = false;
+          }
+          insertToken(code);
+          break;
+
+        case 'DOT':
+          if (state.hasEvaluated) {
+            state.tokens = ['0'];
+            state.cursor = 1;
+            state.hasEvaluated = false;
+          }
+          insertToken('.');
+          break;
+
+        case 'ADD': continueOrInsert('+'); break;
+        case 'SUB': continueOrInsert('-'); break;
+        case 'MUL': continueOrInsert('×'); break;
+        case 'DIV': continueOrInsert('÷'); break;
+
+        case 'NEG':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('−');
+          break;
+
+        case 'LPAREN':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('(');
+          break;
+
+        case 'RPAREN':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken(')');
+          break;
+
+        case 'SIN': insertFunc('sin('); break;
+        case 'COS': insertFunc('cos('); break;
+        case 'TAN': insertFunc('tan('); break;
+        case 'LOG': insertFunc('log('); break;
+        case 'LN':  insertFunc('ln('); break;
+        case 'SQRT':
+          insertStructuredRoot('√');
+          break;
+
+        case 'SQ':
+          continueOrInsert('²');
+          break;
+
+        case 'POW':
+          insertStructuredPower();
+          break;
+
+        case 'INV':
+          continueOrInsert('⁻¹');
+          break;
+
+        case 'FRAC':
+          insertStructuredFraction();
+          break;
+
+        case 'VARX':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('x');
+          break;
+
+        case 'EXP':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          if (state.tokens.length === 0) insertToken('1');
+          insertToken('×10^(');
+          break;
+
+        case 'ANS':
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('Ans');
+          break;
+
+        case 'SD':
+          toggleSDFormat();
+          break;
+
+        case 'DMS':
+          if (state.hasEvaluated) {
+            state.displayFormat = (state.displayFormat === 'DMS') ? 'DEC' : 'DMS';
+          } else {
+            insertToken('°');
+          }
+          break;
+
+        case 'ENG':
+          if (!state.hasEvaluated && state.tokens.length > 0) evaluateCurrent(false);
+          state.displayFormat = 'ENG';
+          state.engExponent = (state.engExponent + 3) % 12;
+          break;
+
+        case 'STO':
+          state.stoMode = !state.stoMode;
+          document.getElementById('bigLcdHint').textContent = state.stoMode ? '保存先の変数キー (A〜F, x, y) を押してください' : '';
+          break;
+
+        case 'MPLUS':
+          evaluateCurrent(false);
+          state.memory.M += state.currentNumeric;
+          document.getElementById('bigLcdHint').textContent = `M+ 実行 (現在 M = ${formatCleanDecimal(state.memory.M)})`;
+          break;
+
+        case 'CALC':
+          openCalcPrompt();
+          break;
+
+        case 'INT':
+          insertFunc('∫(');
+          document.getElementById('bigLcdHint').textContent = '定積分: ∫(式, 下端, 上端) の順に入力（カンマは SHIFT + ) ）';
+          break;
+
+        case 'OPTN':
+          openPopupMenu('OPTN');
+          break;
+
+        case 'MENU':
+          openPopupMenu('SETUP');
+          break;
+
+        case 'EQ':
+          evaluateCurrent(false);
+          break;
+      }
+    }
+
+    // =========================================================================
+    // SHIFTED KEYS (GOLD SUB-LABELS)
+    // =========================================================================
+    function handleShiftKey(code, rawLabel) {
+      document.getElementById('bigLcdHint').textContent = '';
+
+      switch (code) {
+        case 'SIN':
+          addKeyLog('sin⁻¹', 'shift');
+          insertFunc('sin⁻¹(');
+          break;
+        case 'FRAC':
+          addKeyLog('■ ■/□', 'shift');
+          insertStructuredMixedFraction();
+          break;
+        case 'COS':
+          addKeyLog('cos⁻¹', 'shift');
+          insertFunc('cos⁻¹(');
+          break;
+        case 'TAN':
+          addKeyLog('tan⁻¹', 'shift');
+          insertFunc('tan⁻¹(');
+          break;
+        case 'LOG':
+          addKeyLog('10^■', 'shift');
+          insertFunc('10^(');
+          break;
+        case 'LN':
+          addKeyLog('e^■', 'shift');
+          insertFunc('e^(');
+          break;
+        case 'SQRT':
+          addKeyLog('³√■', 'shift');
+          insertStructuredRoot('³√');
+          break;
+        case 'SQ':
+          addKeyLog('x³', 'shift');
+          continueOrInsert('³');
+          break;
+        case 'POW':
+          addKeyLog('ⁿ√■', 'shift');
+          continueOrInsert('^(1÷');
+          break;
+        case 'INV':
+          addKeyLog('x!', 'shift');
+          continueOrInsert('!');
+          break;
+        case 'DMS':
+          // PRIME FACTORIZATION (FACT)
+          addKeyLog('FACT', 'shift');
+          if (!state.hasEvaluated && state.tokens.length > 0) {
+            evaluateCurrent(false);
+          }
+          state.displayFormat = (state.displayFormat === 'FACT') ? 'EXACT' : 'FACT';
+          document.getElementById('bigLcdHint').textContent = '素因数分解 (FACT)';
+          break;
+        case 'EXP':
+          addKeyLog('π', 'shift');
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('π');
+          break;
+        case 'ANS':
+          addKeyLog('%', 'shift');
+          continueOrInsert('%');
+          break;
+        case 'MUL':
+          addKeyLog('nPr', 'shift');
+          continueOrInsert('P');
+          break;
+        case 'DIV':
+          addKeyLog('nCr', 'shift');
+          continueOrInsert('C');
+          break;
+        case 'LPAREN':
+          addKeyLog('Abs', 'shift');
+          insertFunc('Abs(');
+          break;
+        case 'RPAREN':
+          addKeyLog(',', 'shift');
+          insertToken(',');
+          break;
+        case 'SD':
+          addKeyLog('a b/c⇔d/c', 'shift');
+          if (!state.hasEvaluated && state.tokens.length > 0) evaluateCurrent(false);
+          state.displayFormat = (state.displayFormat === 'MIXED') ? 'EXACT' : 'MIXED';
+          break;
+        case 'DOT':
+          addKeyLog('Ran#', 'shift');
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('Ran#');
+          break;
+        case '0':
+          addKeyLog('Rnd', 'shift');
+          state.currentNumeric = Math.round(state.currentNumeric * 1e10) / 1e10;
+          break;
+        case '7':
+          addKeyLog('科学定数', 'shift');
+          openPopupMenu('CONST');
+          break;
+        case '8':
+          addKeyLog('単位換算', 'shift');
+          openPopupMenu('CONV');
+          break;
+        case '9':
+          addKeyLog('RESET', 'shift');
+          state.tokens = [];
+          state.cursor = 0;
+          state.currentNumeric = 0;
+          state.lastResult = 0;
+          state.hasEvaluated = false;
+          state.displayFormat = 'EXACT';
+          document.getElementById('bigLcdHint').textContent = 'メモリ・設定を初期化しました';
+          break;
+        case 'MENU':
+          addKeyLog('SETUP', 'shift');
+          openPopupMenu('SETUP');
+          break;
+        case 'EQ':
+          addKeyLog('≈', 'shift');
+          evaluateCurrent(true); // Force decimal approximation
+          break;
+        case 'MPLUS':
+          addKeyLog('M−', 'shift');
+          evaluateCurrent(false);
+          state.memory.M -= state.currentNumeric;
+          document.getElementById('bigLcdHint').textContent = `M− 実行 (現在 M = ${formatCleanDecimal(state.memory.M)})`;
+          break;
+        case 'STO':
+          addKeyLog('RECALL', 'shift');
+          openPopupMenu('RECALL');
+          break;
+        case 'INT':
+          addKeyLog('d/dx', 'shift');
+          insertFunc('d/dx(');
+          document.getElementById('bigLcdHint').textContent = '微分係数: d/dx(xの式, xの値) を入力';
+          break;
+        case 'VARX':
+          addKeyLog('Σ(', 'shift');
+          insertFunc('Σ(');
+          document.getElementById('bigLcdHint').textContent = '総和: Σ(xの式, 開始値, 終了値) を入力';
+          break;
+        case 'ADD':
+          addKeyLog('Pol', 'shift');
+          insertFunc('Pol(');
+          break;
+        case 'SUB':
+          addKeyLog('Rec', 'shift');
+          insertFunc('Rec(');
+          break;
+        case 'NEG':
+          addKeyLog('log_a(b)', 'shift');
+          insertFunc('log(');
+          document.getElementById('bigLcdHint').textContent = '任意の底の対数: log(底, 真数) とカンマ区切りで入力';
+          break;
+        default:
+          addKeyLog(rawLabel, 'shift');
+          handleStandardKey(code);
+          break;
+      }
+    }
+
+    // =========================================================================
+    // ALPHA KEYS (RED SUB-LABELS)
+    // =========================================================================
+    function handleAlphaKey(code, rawLabel) {
+      document.getElementById('bigLcdHint').textContent = '';
+      const alphaVarMap = {
+        NEG: 'A', DMS: 'B', INV: 'C', SIN: 'D', COS: 'E', TAN: 'F',
+        RPAREN: 'x', SD: 'y', MPLUS: 'M'
+      };
+
+      if (alphaVarMap[code]) {
+        const v = alphaVarMap[code];
+        addKeyLog(v, 'alpha');
+        if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+        insertToken(v);
+        return;
+      }
+
+      switch (code) {
+        case 'MUL':
+          addKeyLog('GCD', 'alpha');
+          insertFunc('GCD(');
+          document.getElementById('bigLcdHint').textContent = '最大公約数: GCD(数値1, 数値2) ※カンマは [SHIFT]+[)]';
+          break;
+        case 'DIV':
+          addKeyLog('LCM', 'alpha');
+          insertFunc('LCM(');
+          document.getElementById('bigLcdHint').textContent = '最小公倍数: LCM(数値1, 数値2) ※カンマは [SHIFT]+[)]';
+          break;
+        case 'EXP':
+          addKeyLog('e', 'alpha');
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('e');
+          break;
+        case 'ANS':
+          addKeyLog('PreAns', 'alpha');
+          if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+          insertToken('PreAns');
+          break;
+        case 'DOT':
+          addKeyLog('RanInt#', 'alpha');
+          insertFunc('RanInt#(');
+          document.getElementById('bigLcdHint').textContent = '乱数整数: RanInt#(最小値, 最大値) ※カンマは [SHIFT]+[)]';
+          break;
+        case 'CALC':
+          addKeyLog('=', 'alpha');
+          insertToken('=');
+          break;
+        case 'INT':
+          addKeyLog(':', 'alpha');
+          insertToken(':');
+          break;
+        default:
+          addKeyLog(rawLabel, 'alpha');
+          handleStandardKey(code);
+          break;
+      }
+    }
+
+    // =========================================================================
+    // TOKEN INSERTION & NATURAL TEXTBOOK 2D TEMPLATE HELPERS
+    // =========================================================================
+    function insertToken(t) {
+      state.tokens.splice(state.cursor, 0, t);
+      state.cursor++;
+    }
+
+    function insertFunc(fnToken) {
+      if (state.hasEvaluated) {
+        state.tokens = [];
+        state.cursor = 0;
+        state.hasEvaluated = false;
+      }
+      insertToken(fnToken);
+    }
+
+    function continueOrInsert(opToken) {
+      if (state.hasEvaluated) {
+        state.tokens = ['Ans'];
+        state.cursor = 1;
+        state.hasEvaluated = false;
+      }
+      insertToken(opToken);
+    }
+
+    // Authentic Natural Textbook Fraction [■/□]
+    function insertStructuredFraction() {
+      if (state.hasEvaluated) {
+        state.tokens = ['FRAC_START', 'Ans', 'FRAC_MID', 'FRAC_END'];
+        state.cursor = 3; // Inside denominator
+        state.hasEvaluated = false;
+        return;
+      }
+      // Check if there are contiguous digits/variables right before cursor to wrap as numerator
+      let startIdx = state.cursor;
+      while (startIdx > 0 && /^[0-9.A-FxyMπe]|Ans$/.test(state.tokens[startIdx - 1])) {
+        startIdx--;
+      }
+      if (startIdx < state.cursor) {
+        const numTokens = state.tokens.splice(startIdx, state.cursor - startIdx);
+        const struct = ['FRAC_START', ...numTokens, 'FRAC_MID', 'FRAC_END'];
+        state.tokens.splice(startIdx, 0, ...struct);
+        state.cursor = startIdx + struct.length - 1; // Inside denominator
+      } else {
+        state.tokens.splice(state.cursor, 0, 'FRAC_START', 'FRAC_MID', 'FRAC_END');
+        state.cursor += 1; // Inside numerator
+      }
+    }
+
+    // Authentic Natural Textbook Mixed Fraction [SHIFT] + [■/□] -> ■ ■/□
+    function insertStructuredMixedFraction() {
+      if (state.hasEvaluated) {
+        state.tokens = [];
+        state.cursor = 0;
+        state.hasEvaluated = false;
+      }
+      state.tokens.splice(state.cursor, 0, 'MIX_START', 'MIX_INT', 'FRAC_MID', 'FRAC_END');
+      state.cursor += 1; // Inside integer part
+    }
+
+    // Authentic Natural Textbook Square/Cube Root [√■]
+    function insertStructuredRoot(prefix = '√') {
+      if (state.hasEvaluated) {
+        state.tokens = [];
+        state.cursor = 0;
+        state.hasEvaluated = false;
+      }
+      const startToken = prefix === '³√' ? 'CBRT_START' : 'SQRT_START';
+      state.tokens.splice(state.cursor, 0, startToken, 'BLK_END');
+      state.cursor += 1;
+    }
+
+    // Authentic Natural Textbook Exponent [x^■]
+    function insertStructuredPower() {
+      if (state.hasEvaluated) {
+        state.tokens = ['Ans'];
+        state.cursor = 1;
+        state.hasEvaluated = false;
+      }
+      state.tokens.splice(state.cursor, 0, 'SUP_START', 'BLK_END');
+      state.cursor += 1;
+    }
+
+    // Move between numerator and denominator with ▲ / ▼
+    function moveCursorUpDown(dir) {
+      if (dir === 'DOWN') {
+        for (let i = state.cursor; i < state.tokens.length; i++) {
+          if (state.tokens[i] === 'MIX_INT' || state.tokens[i] === 'FRAC_MID') {
+            state.cursor = i + 1;
+            return;
+          }
+          if (state.tokens[i] === 'FRAC_END') break;
+        }
+      } else if (dir === 'UP') {
+        for (let i = state.cursor - 1; i >= 0; i--) {
+          if (state.tokens[i] === 'FRAC_MID' || state.tokens[i] === 'MIX_INT') {
+            state.cursor = i;
+            return;
+          }
+          if (state.tokens[i] === 'FRAC_START' || state.tokens[i] === 'MIX_START') break;
+        }
+      }
+    }
+
+    // Smart delete handling for 2D structures
+    function deleteAtCursor() {
+      const prev = state.tokens[state.cursor - 1];
+      if (prev === 'FRAC_MID' || prev === 'MIX_INT') {
+        state.cursor--;
+        return;
+      }
+      if (prev === 'FRAC_END' || prev === 'BLK_END') {
+        state.cursor--;
+        return;
+      }
+      if (prev === 'FRAC_START' || prev === 'MIX_START') {
+        let depth = 1;
+        let intIdx = -1, midIdx = -1, endIdx = -1;
+        for (let i = state.cursor; i < state.tokens.length; i++) {
+          if (state.tokens[i] === 'FRAC_START' || state.tokens[i] === 'MIX_START') depth++;
+          else if (state.tokens[i] === 'MIX_INT' && depth === 1 && intIdx === -1) intIdx = i;
+          else if (state.tokens[i] === 'FRAC_MID' && depth === 1 && midIdx === -1) midIdx = i;
+          else if (state.tokens[i] === 'FRAC_END') {
+            depth--;
+            if (depth === 0) { endIdx = i; break; }
+          }
+        }
+        if (endIdx !== -1) state.tokens.splice(endIdx, 1);
+        if (midIdx !== -1) state.tokens.splice(midIdx, 1);
+        if (intIdx !== -1) state.tokens.splice(intIdx, 1);
+        state.tokens.splice(state.cursor - 1, 1);
+        state.cursor--;
+        return;
+      }
+      if (prev === 'SQRT_START' || prev === 'CBRT_START' || prev === 'SUP_START') {
+        let depth = 1;
+        for (let i = state.cursor; i < state.tokens.length; i++) {
+          if (['SQRT_START','CBRT_START','SUP_START'].includes(state.tokens[i])) depth++;
+          else if (state.tokens[i] === 'BLK_END') {
+            depth--;
+            if (depth === 0) {
+              state.tokens.splice(i, 1);
+              break;
+            }
+          }
+        }
+        state.tokens.splice(state.cursor - 1, 1);
+        state.cursor--;
+        return;
+      }
+      state.tokens.splice(state.cursor - 1, 1);
+      state.cursor--;
+    }
+
+    // =========================================================================
+    // MATHEMATICAL EVALUATOR & EXACT SURD/FRACTION ENGINE
+    // =========================================================================
+    function evaluateCurrent(forceDecimal = false) {
+      if (state.tokens.length === 0) return;
+
+      const val = evaluateTokens(state.tokens);
+      if (isNaN(val) || !isFinite(val)) {
+        state.currentNumeric = NaN;
+        state.hasEvaluated = true;
+        return;
+      }
+
+      state.preAns = state.lastResult;
+      state.lastResult = val;
+      state.currentNumeric = val;
+      state.hasEvaluated = true;
+      state.engExponent = 0;
+      state.displayFormat = forceDecimal ? 'DEC' : 'EXACT';
+    }
+
+    // Math helper functions exposed to evaluator
+    function degToRad(x) {
+      if (state.angleUnit === 'D') return x * Math.PI / 180;
+      if (state.angleUnit === 'G') return x * Math.PI / 200;
+      return x;
+    }
+    function radToAngle(r) {
+      if (state.angleUnit === 'D') return r * 180 / Math.PI;
+      if (state.angleUnit === 'G') return r * 200 / Math.PI;
+      return r;
+    }
+    function fnSin(x) {
+      if (state.angleUnit === 'D' && Math.abs(x % 180) === 0) return 0;
+      return Math.sin(degToRad(x));
+    }
+    function fnCos(x) {
+      if (state.angleUnit === 'D' && Math.abs((x - 90) % 180) === 0) return 0;
+      return Math.cos(degToRad(x));
+    }
+    function fnTan(x) {
+      if (state.angleUnit === 'D' && Math.abs((x - 90) % 180) === 0) return NaN;
+      if (state.angleUnit === 'D' && Math.abs(x % 180) === 0) return 0;
+      return Math.tan(degToRad(x));
+    }
+    function fnAsin(x) { return radToAngle(Math.asin(x)); }
+    function fnAcos(x) { return radToAngle(Math.acos(x)); }
+    function fnAtan(x) { return radToAngle(Math.atan(x)); }
+    function fnLog(a, b) {
+      if (b === undefined) return Math.log10(a);
+      return Math.log(b) / Math.log(a);
+    }
+    function fnFact(n) {
+      if (n < 0 || Math.floor(n) !== n || n > 170) return NaN;
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+    function fnNpr(n, r) {
+      if (r < 0 || n < r) return NaN;
+      return fnFact(n) / fnFact(n - r);
+    }
+    function fnNcr(n, r) {
+      if (r < 0 || n < r) return NaN;
+      return fnFact(n) / (fnFact(r) * fnFact(n - r));
+    }
+    function fnGcd(a, b) {
+      a = Math.round(Math.abs(a));
+      b = Math.round(Math.abs(b));
+      while (b) { let t = b; b = a % b; a = t; }
+      return a;
+    }
+    function fnLcm(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return Math.abs(Math.round(a * b)) / fnGcd(a, b);
+    }
+    function fnRanInt(min, max) {
+      min = Math.ceil(min);
+      max = Math.floor(max);
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function evaluateTokens(tokensArray) {
+      try {
+        // Convert 2D structure tokens into math expressions before stringifying
+        const mappedTokens = tokensArray.map(t => {
+          if (t === 'MIX_START') return '((';
+          if (t === 'MIX_INT') return ')+((';
+          if (t === 'FRAC_START') return '((';
+          if (t === 'FRAC_MID') return ')/(';
+          if (t === 'FRAC_END') return '))';
+          if (t === 'SQRT_START') return '√(';
+          if (t === 'CBRT_START') return '³√(';
+          if (t === 'SUP_START') return '^(';
+          if (t === 'BLK_END') return ')';
+          return t;
+        });
+
+        let raw = mappedTokens.join('');
+        // Fix closing parens for MIX_START which opened an extra '('
+        const mixCount = tokensArray.filter(t => t === 'MIX_START').length;
+        if (mixCount > 0) raw += ')'.repeat(mixCount);
+        if (!raw.trim()) return 0;
+
+        // Auto-close unmatched parentheses (authentic Casio behavior)
+        const openCount = (raw.match(/\(/g) || []).length;
+        const closeCount = (raw.match(/\)/g) || []).length;
+        if (openCount > closeCount) {
+          raw += ')'.repeat(openCount - closeCount);
+        }
+
+        // Convert mixed/simple fractions `a⌟b⌟c` or `a⌟b`
+        raw = raw.replace(/(\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)/g, '(($1)+($2)/($3))');
+        raw = raw.replace(/(\d+(?:\.\d+)?|\([^)]+\))⌟(\d+(?:\.\d+)?|\([^)]+\))/g, '(($1)/($2))');
+
+        // Handle special calculus macros ∫(expr, a, b), d/dx(expr, a), Σ(expr, a, b)
+        raw = raw.replace(/∫\(([^,]+),([^,]+),([^)]+)\)/g, (_, expr, a, b) => {
+          return numericIntegral(expr, parseFloat(a), parseFloat(b));
+        });
+        raw = raw.replace(/d\/dx\(([^,]+),([^)]+)\)/g, (_, expr, a) => {
+          return numericDerivative(expr, parseFloat(a));
+        });
+        raw = raw.replace(/Σ\(([^,]+),([^,]+),([^)]+)\)/g, (_, expr, a, b) => {
+          return numericSigma(expr, Math.round(parseFloat(a)), Math.round(parseFloat(b)));
+        });
+
+        // Factorial `n!`
+        raw = raw.replace(/(\d+|\([^)]+\))!/g, 'fnFact($1)');
+        // Combinations / Permutations `nCr`, `nPr`
+        raw = raw.replace(/(\d+|\([^)]+\))C(\d+|\([^)]+\))/g, 'fnNcr($1,$2)');
+        raw = raw.replace(/(\d+|\([^)]+\))P(\d+|\([^)]+\))/g, 'fnNpr($1,$2)');
+
+        // Insert implicit multiplication: e.g. 2π, 3sin(, )2, 2x
+        raw = raw.replace(/(\d|\)|π|e|x|y|Ans)([a-zA-Zπ√]|sin|cos|tan|log|ln|\()/g, '$1*$2');
+        raw = raw.replace(/(\d)([A-FxyM])/g, '$1*$2');
+
+        // Replace symbols with JS expressions
+        raw = raw
+          .replace(/×10\^\(/g, '*Math.pow(10,')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/²/g, '**2')
+          .replace(/³/g, '**3')
+          .replace(/⁻¹/g, '**(-1)')
+          .replace(/\^\(/g, '**(')
+          .replace(/%/g, '*0.01')
+          .replace(/°/g, '')
+          .replace(/sin⁻¹\(/g, 'fnAsin(')
+          .replace(/cos⁻¹\(/g, 'fnAcos(')
+          .replace(/tan⁻¹\(/g, 'fnAtan(')
+          .replace(/sin\(/g, 'fnSin(')
+          .replace(/cos\(/g, 'fnCos(')
+          .replace(/tan\(/g, 'fnTan(')
+          .replace(/log\(/g, 'fnLog(')
+          .replace(/ln\(/g, 'Math.log(')
+          .replace(/³√\(/g, 'Math.cbrt(')
+          .replace(/√\(/g, 'Math.sqrt(')
+          .replace(/Abs\(/g, 'Math.abs(')
+          .replace(/GCD\(/g, 'fnGcd(')
+          .replace(/LCM\(/g, 'fnLcm(')
+          .replace(/RanInt#\(/g, 'fnRanInt(')
+          .replace(/Pol\(([^,]+),([^)]+)\)/g, 'Math.hypot($1,$2)')
+          .replace(/Rec\(([^,]+),([^)]+)\)/g, '(($1)*fnCos($2))')
+          .replace(/Ran#/g, 'Math.round(Math.random()*1000)/1000')
+          .replace(/PreAns/g, `(${state.preAns})`)
+          .replace(/Ans/g, `(${state.lastResult})`)
+          .replace(/π/g, 'Math.PI')
+          .replace(/\be\b/g, 'Math.E');
+
+        // Replace standalone variables A-F, x, y, M
+        raw = raw.replace(/\b([ABCDEFxyM])\b/g, (_, v) => `(${state.memory[v] ?? 0})`);
+
+        const fn = new Function(
+          'fnSin','fnCos','fnTan','fnAsin','fnAcos','fnAtan','fnLog','fnFact','fnNpr','fnNcr','fnGcd','fnLcm','fnRanInt',
+          `return (${raw});`
+        );
+        const result = fn(fnSin,fnCos,fnTan,fnAsin,fnAcos,fnAtan,fnLog,fnFact,fnNpr,fnNcr,fnGcd,fnLcm,fnRanInt);
+        // Clean floating point noise like 0.30000000000000004
+        if (typeof result === 'number' && isFinite(result)) {
+          return parseFloat(result.toPrecision(13));
+        }
+        return NaN;
+      } catch (err) {
+        return NaN;
+      }
+    }
+
+    function numericIntegral(exprStr, a, b) {
+      const n = 100;
+      const h = (b - a) / n;
+      const evalAt = (val) => {
+        const prev = state.memory.x;
+        state.memory.x = val;
+        const r = evaluateTokens([exprStr]);
+        state.memory.x = prev;
+        return r;
+      };
+      let sum = evalAt(a) + evalAt(b);
+      for (let i = 1; i < n; i++) {
+        sum += evalAt(a + i * h) * (i % 2 === 0 ? 2 : 4);
+      }
+      return (h / 3) * sum;
+    }
+
+    function numericDerivative(exprStr, a) {
+      const h = 1e-6;
+      const prev = state.memory.x;
+      state.memory.x = a + h;
+      const f1 = evaluateTokens([exprStr]);
+      state.memory.x = a - h;
+      const f0 = evaluateTokens([exprStr]);
+      state.memory.x = prev;
+      return (f1 - f0) / (2 * h);
+    }
+
+    function numericSigma(exprStr, start, end) {
+      let total = 0;
+      const prev = state.memory.x;
+      for (let k = start; k <= end; k++) {
+        state.memory.x = k;
+        total += evaluateTokens([exprStr]);
+      }
+      state.memory.x = prev;
+      return total;
+    }
+
+    // =========================================================================
+    // S⇔D TOGGLE & EXACT SYMBOLIC FORMATTING (FRACTION / SURD / PI / FACT)
+    // =========================================================================
+    function toggleSDFormat() {
+      if (!state.hasEvaluated && state.tokens.length > 0) {
+        evaluateCurrent(false);
+        return;
+      }
+      if (state.displayFormat === 'EXACT') {
+        state.displayFormat = 'DEC';
+      } else {
+        state.displayFormat = 'EXACT';
+      }
+    }
+
+    // Attempts to express `val` as Exact Rational Fraction, Radical (a√b/c), or π multiple
+    function formatSymbolicOrDecimal(val, formatMode) {
+      if (isNaN(val) || !isFinite(val)) return { html: 'Math ERROR', label: 'エラー' };
+
+      if (formatMode === 'DEC') {
+        return { html: formatCleanDecimal(val), label: '小数表示 (Decimal)' };
+      }
+
+      if (formatMode === 'FACT') {
+        return { html: formatPrimeFactors(val), label: '素因数分解 (FACT)' };
+      }
+
+      if (formatMode === 'DMS') {
+        return { html: formatDMS(val), label: '度分秒表示 (° ′ ″)' };
+      }
+
+      if (formatMode === 'ENG') {
+        return { html: formatEng(val, state.engExponent), label: 'ENG表示' };
+      }
+
+      if (formatMode === 'MIXED') {
+        const frac = toFraction(val, 10000);
+        if (frac && frac.d !== 1 && Math.abs(frac.n) > frac.d) {
+          const sign = frac.n < 0 ? '−' : '';
+          const absN = Math.abs(frac.n);
+          const whole = Math.floor(absN / frac.d);
+          const rem = absN % frac.d;
+          return {
+            html: `${sign}${whole}<span class="math-frac"><span class="math-frac-num">${rem}</span><span class="math-frac-den">${frac.d}</span></span>`,
+            label: '帯分数表示 (a b/c)'
+          };
+        }
+      }
+
+      // 1. Check integer
+      if (Math.abs(val - Math.round(val)) < 1e-10) {
+        return { html: String(Math.round(val)), label: '標準表示 (MathIO)' };
+      }
+
+      // 2. Check simple Rational Fraction p/q
+      const frac = toFraction(val, 2500);
+      if (frac && frac.d > 1 && frac.d <= 999) {
+        const sign = frac.n < 0 ? '−' : '';
+        return {
+          html: `${sign}<span class="math-frac"><span class="math-frac-num">${Math.abs(frac.n)}</span><span class="math-frac-den">${frac.d}</span></span>`,
+          label: '分数表示 (S⇔Dで小数へ)'
+        };
+      }
+
+      // 3. Check π multiple: (p/q)π
+      const piRatio = val / Math.PI;
+      const piFrac = toFraction(piRatio, 120);
+      if (piFrac && Math.abs(piFrac.n) <= 100 && piFrac.d <= 36) {
+        const sign = piFrac.n < 0 ? '−' : '';
+        const absN = Math.abs(piFrac.n);
+        const coeff = absN === 1 ? 'π' : `${absN}π`;
+        if (piFrac.d === 1) {
+          return { html: `${sign}${coeff}`, label: 'π表示 (S⇔Dで小数へ)' };
+        }
+        return {
+          html: `${sign}<span class="math-frac"><span class="math-frac-num">${coeff}</span><span class="math-frac-den">${piFrac.d}</span></span>`,
+          label: 'π分数表示 (S⇔Dで小数へ)'
+        };
+      }
+
+      // 4. Check Quadratic Surd: a + b√c or (b√c)/d for common roots (2, 3, 5, 6, 7, 10)
+      const surd = matchSurd(val);
+      if (surd) {
+        return { html: surd, label: '根号表示 (S⇔Dで小数へ)' };
+      }
+
+      return { html: formatCleanDecimal(val), label: '小数表示 (Decimal)' };
+    }
+
+    function toFraction(x, maxDen = 2000) {
+      const eps = 1e-9;
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x);
+      let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+      do {
+        let a = Math.floor(b);
+        let aux = h1; h1 = a * h1 + h2; h2 = aux;
+        aux = k1; k1 = a * k1 + k2; k2 = aux;
+        if (b - a < 1e-12) break;
+        b = 1 / (b - a);
+      } while (Math.abs(x - h1 / k1) > x * eps && k1 <= maxDen);
+
+      if (k1 <= maxDen && Math.abs(x - h1 / k1) < 1e-8) {
+        return { n: sign * h1, d: k1 };
+      }
+      return null;
+    }
+
+    function matchSurd(val) {
+      const radicands = [2, 3, 5, 6, 7, 10, 11, 13, 15];
+      // Pure multiple (p/q)√r
+      for (const r of radicands) {
+        const root = Math.sqrt(r);
+        const ratio = val / root;
+        const frac = toFraction(ratio, 24);
+        if (frac && Math.abs(frac.n) > 0 && Math.abs(frac.n) <= 50 && frac.d <= 24) {
+          const sign = frac.n < 0 ? '−' : '';
+          const absN = Math.abs(frac.n);
+          const numStr = absN === 1 ? `√${r}` : `${absN}√${r}`;
+          if (frac.d === 1) return `${sign}${numStr}`;
+          return `${sign}<span class="math-frac"><span class="math-frac-num">${numStr}</span><span class="math-frac-den">${frac.d}</span></span>`;
+        }
+      }
+      // Integer + b√r (e.g. 3 + 3√2)
+      for (let a = -20; a <= 20; a++) {
+        if (a === 0) continue;
+        const rem = val - a;
+        for (const r of [2, 3, 5, 6]) {
+          const b = rem / Math.sqrt(r);
+          if (Math.abs(b - Math.round(b)) < 1e-8 && Math.abs(Math.round(b)) >= 1 && Math.abs(Math.round(b)) <= 20) {
+            const bi = Math.round(b);
+            const op = bi > 0 ? '+' : '−';
+            const absB = Math.abs(bi) === 1 ? '' : Math.abs(bi);
+            return `${a}${op}${absB}√${r}`;
+          }
+        }
+      }
+      return null;
+    }
+
+    function formatPrimeFactors(val) {
+      let n = Math.round(val);
+      if (Math.abs(val - n) > 1e-8 || n <= 1 || n > 1e10) {
+        return formatCleanDecimal(val);
+      }
+      const factors = [];
+      let d = 2;
+      while (d * d <= n) {
+        if (n % d === 0) {
+          let count = 0;
+          while (n % d === 0) { count++; n /= d; }
+          factors.push({ p: d, e: count });
+        }
+        d += (d === 2 ? 1 : 2);
+      }
+      if (n > 1) factors.push({ p: n, e: 1 });
+      const supDigits = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+      const toSup = (num) => String(num).split('').map(c => supDigits[c] || c).join('');
+      return factors.map(f => f.e === 1 ? `${f.p}` : `${f.p}${toSup(f.e)}`).join('×');
+    }
+
+    function formatDMS(val) {
+      const sign = val < 0 ? '−' : '';
+      let abs = Math.abs(val);
+      const deg = Math.floor(abs);
+      abs = (abs - deg) * 60;
+      const min = Math.floor(abs + 1e-9);
+      const sec = Math.round(((abs - min) * 60) * 100) / 100;
+      return `${sign}${deg}°${min}′${sec}″`;
+    }
+
+    function formatEng(val, shiftExp) {
+      if (val === 0) return '0×10⁰';
+      const baseExp = Math.floor(Math.log10(Math.abs(val)) / 3) * 3 - shiftExp;
+      const mant = val / Math.pow(10, baseExp);
+      return `${ parseFloat(mant.toPrecision(8)) }×10<sup>${baseExp}</sup>`;
+    }
+
+    function formatCleanDecimal(val) {
+      if (Math.abs(val) >= 1e10 || (Math.abs(val) > 0 && Math.abs(val) < 1e-9)) {
+        const parts = val.toExponential(8).split('e');
+        const m = parseFloat(parts[0]);
+        const e = parseInt(parts[1], 10);
+        return `${m}×10<sup>${e}</sup>`;
+      }
+      let str = Number(val.toPrecision(10)).toString();
+      return str.replace('-', '−');
+    }
+
+    // =========================================================================
+    // POPUP MENUS ON LCD (OPTN / 科学定数 / 単位換算 / SETUP / CALC)
+    // =========================================================================
+    function openPopupMenu(mode) {
+      state.popupMode = mode;
+      const popup = document.getElementById('lcdPopup');
+      const title = document.getElementById('lcdPopupTitle');
+      const body = document.getElementById('lcdPopupBody');
+      const bigPopup = document.getElementById('bigLcdPopup');
+      const bigTitle = document.getElementById('bigLcdPopupTitle');
+      const bigBody = document.getElementById('bigLcdPopupBody');
+
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      bigPopup.classList.remove('hidden');
+      bigPopup.classList.add('flex');
+
+      if (mode === 'OPTN') {
+        title.innerHTML = '<span>OPTN (関数・記号メニュー)</span><span>[AC]:閉</span>';
+        body.innerHTML = `
+          <div>[1] 順列 nPr　　[2] 組合せ nCr</div>
+          <div>[3] 絶対値 Abs　[4] 階乗 x!</div>
+          <div>[5] 最大公約数 GCD　[6] 最小公倍数 LCM</div>
+        `;
+      } else if (mode === 'CONST') {
+        title.innerHTML = '<span>科学定数 (1〜9を選択)</span><span>[AC]:閉</span>';
+        body.innerHTML = SCI_CONSTANTS.map(c =>
+          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectSciConst('${c.id}')">[${c.id}] ${c.name}</div>`
+        ).join('');
+      } else if (mode === 'CONV') {
+        title.innerHTML = '<span>単位換算 (1〜7を選択)</span><span>[AC]:閉</span>';
+        body.innerHTML = UNIT_CONVERSIONS.map(u =>
+          `<div class="cursor-pointer hover:bg-black/10 px-1 rounded" onclick="selectUnitConv('${u.id}')">[${u.id}] ${u.label}</div>`
+        ).join('');
+      } else if (mode === 'SETUP') {
+        title.innerHTML = '<span>SETUP (設定・角度単位)</span><span>[AC]:閉</span>';
+        body.innerHTML = `
+          <div>[1] 角度: 度数法 (Deg / D)</div>
+          <div>[2] 角度: 弧度法 (Rad / R)</div>
+          <div>[3] 角度: グラジアン (Gra / G)</div>
+          <div>[4] メモリ一覧 (RECALL確認)</div>
+        `;
+      } else if (mode === 'RECALL') {
+        title.innerHTML = '<span>RECALL (変数メモリ一覧)</span><span>[AC]:閉</span>';
+        body.innerHTML = `
+          <div>A = ${state.memory.A}　B = ${state.memory.B}　C = ${state.memory.C}</div>
+          <div>D = ${state.memory.D}　E = ${state.memory.E}　F = ${state.memory.F}</div>
+          <div>x = ${state.memory.x}　y = ${state.memory.y}　M = ${state.memory.M}</div>
+        `;
+      }
+      bigTitle.innerHTML = title.innerHTML;
+      bigBody.innerHTML = body.innerHTML;
+      renderAll();
+    }
+
+    function openCalcPrompt() {
+      state.popupMode = 'CALC';
+      const popup = document.getElementById('lcdPopup');
+      const title = document.getElementById('lcdPopupTitle');
+      const body = document.getElementById('lcdPopupBody');
+      const bigPopup = document.getElementById('bigLcdPopup');
+      const bigTitle = document.getElementById('bigLcdPopupTitle');
+      const bigBody = document.getElementById('bigLcdPopupBody');
+
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      bigPopup.classList.remove('hidden');
+      bigPopup.classList.add('flex');
+
+      title.innerHTML = '<span>CALC (変数 x の値を入力)</span><span>[=]:実行</span>';
+      body.innerHTML = `
+        <div class="mb-1">式の x に代入する数値を入力して [=] を押してください:</div>
+        <div class="text-base font-extrabold bg-black/10 px-2 py-1 rounded">x? = <span class="calcInputVal">${state.memory.x}</span></div>
+      `;
+      bigTitle.innerHTML = title.innerHTML;
+      bigBody.innerHTML = body.innerHTML;
+      state.calcTempInput = '';
+    }
+
+    function handlePopupKey(code, rawLabel) {
+      if (code === 'AC' || code === 'ON') {
+        closePopupMenu();
+        return;
+      }
+
+      if (state.popupMode === 'OPTN') {
+        const map = { '1': 'P', '2': 'C', '3': 'Abs(', '4': '!', '5': 'GCD(', '6': 'LCM(' };
+        if (map[code]) {
+          addKeyLog(`[${code}]`, 'normal');
+          closePopupMenu();
+          insertFunc(map[code]);
+          renderAll();
+        }
+      } else if (state.popupMode === 'CONST') {
+        selectSciConst(code);
+      } else if (state.popupMode === 'CONV') {
+        selectUnitConv(code);
+      } else if (state.popupMode === 'SETUP') {
+        if (code === '1') { state.angleUnit = 'D'; closePopupMenu(); }
+        if (code === '2') { state.angleUnit = 'R'; closePopupMenu(); }
+        if (code === '3') { state.angleUnit = 'G'; closePopupMenu(); }
+        if (code === '4') { openPopupMenu('RECALL'); }
+        updateToolbarAngle();
+        renderAll();
+      } else if (state.popupMode === 'RECALL') {
+        closePopupMenu();
+      } else if (state.popupMode === 'CALC') {
+        const updateCalcDisplays = (txt) => {
+          document.querySelectorAll('.calcInputVal').forEach(el => el.textContent = txt);
+        };
+        if (['0','1','2','3','4','5','6','7','8','9'].includes(code)) {
+          state.calcTempInput += code;
+          updateCalcDisplays(state.calcTempInput);
+          addKeyLog(code, 'normal');
+        } else if (code === 'DOT') {
+          state.calcTempInput += '.';
+          updateCalcDisplays(state.calcTempInput);
+          addKeyLog('.', 'normal');
+        } else if (code === 'NEG' || code === 'SUB') {
+          state.calcTempInput = state.calcTempInput.startsWith('-') ? state.calcTempInput.slice(1) : '-' + state.calcTempInput;
+          updateCalcDisplays(state.calcTempInput);
+        } else if (code === 'EQ') {
+          if (state.calcTempInput !== '') {
+            state.memory.x = parseFloat(state.calcTempInput);
+          }
+          addKeyLog('=', 'normal');
+          closePopupMenu();
+          evaluateCurrent(false);
+          document.getElementById('bigLcdHint').textContent = `x = ${state.memory.x} を代入して計算しました`;
+          renderAll();
+        }
+      }
+    }
+
+    function selectSciConst(id) {
+      const c = SCI_CONSTANTS.find(item => item.id === id);
+      if (!c) return;
+      addKeyLog(c.sym, 'shift');
+      closePopupMenu();
+      if (state.hasEvaluated) { state.tokens = []; state.cursor = 0; state.hasEvaluated = false; }
+      insertToken(String(c.val));
+      document.getElementById('bigLcdHint').textContent = `科学定数: ${c.name} = ${c.val}`;
+      renderAll();
+    }
+
+    function selectUnitConv(id) {
+      const u = UNIT_CONVERSIONS.find(item => item.id === id);
+      if (!u) return;
+      addKeyLog(`換算[${id}]`, 'shift');
+      closePopupMenu();
+      continueOrInsert(`×${u.factor}`);
+      evaluateCurrent(false);
+      document.getElementById('bigLcdHint').textContent = `単位換算: ${u.label}`;
+      renderAll();
+    }
+
+    function closePopupMenu() {
+      state.popupMode = null;
+      const popup = document.getElementById('lcdPopup');
+      const bigPopup = document.getElementById('bigLcdPopup');
+      popup.classList.add('hidden');
+      popup.classList.remove('flex');
+      bigPopup.classList.add('hidden');
+      bigPopup.classList.remove('flex');
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERING LCD & ENLARGED PROJECTOR DISPLAY (WITH 2D MATH TEMPLATES)
+    // =========================================================================
+    function renderExpressionHTML(tokens, cursorIndex, showCursor) {
+      let i = 0;
+      let cursorDrawn = false;
+
+      function parseSegment(stopTokens = []) {
+        let html = '';
+        let segmentHasContent = false;
+        let cursorWasHere = false;
+
+        while (i <= tokens.length) {
+          if (showCursor && !cursorDrawn && i === cursorIndex) {
+            cursorDrawn = true;
+            const nextToken = tokens[i];
+            const prevToken = i > 0 ? tokens[i - 1] : null;
+            const isEmptySlot =
+              (['FRAC_START','MIX_START','MIX_INT','FRAC_MID','SQRT_START','CBRT_START','SUP_START'].includes(prevToken)) &&
+              (['MIX_INT','FRAC_MID','FRAC_END','BLK_END'].includes(nextToken));
+
+            if (isEmptySlot) {
+              html += '<span class="lcd-box-active"></span>';
+              cursorWasHere = true;
+            } else {
+              html += '<span class="cursor-blink"></span>';
+            }
+          }
+
+          if (i >= tokens.length) break;
+          const t = tokens[i];
+
+          if (stopTokens.includes(t)) {
+            break;
+          }
+
+          i++;
+          segmentHasContent = true;
+
+          if (t === 'FRAC_START') {
+            const numHtml = parseSegment(['FRAC_MID']);
+            if (tokens[i] === 'FRAC_MID') i++;
+            const denHtml = parseSegment(['FRAC_END']);
+            if (tokens[i] === 'FRAC_END') i++;
+            html += `<span class="math-frac"><span class="math-frac-num">${numHtml}</span><span class="math-frac-den">${denHtml}</span></span>`;
+          } else if (t === 'MIX_START') {
+            const intHtml = parseSegment(['MIX_INT']);
+            if (tokens[i] === 'MIX_INT') i++;
+            const numHtml = parseSegment(['FRAC_MID']);
+            if (tokens[i] === 'FRAC_MID') i++;
+            const denHtml = parseSegment(['FRAC_END']);
+            if (tokens[i] === 'FRAC_END') i++;
+            html += `<span class="inline-flex items-center align-middle mx-0.5"><span>${intHtml}</span><span class="math-frac"><span class="math-frac-num">${numHtml}</span><span class="math-frac-den">${denHtml}</span></span></span>`;
+          } else if (t === 'SQRT_START' || t === 'CBRT_START') {
+            const prefix = t === 'CBRT_START' ? '³√' : '√';
+            const bodyHtml = parseSegment(['BLK_END']);
+            if (tokens[i] === 'BLK_END') i++;
+            html += `<span class="math-sqrt"><span class="math-sqrt-sym">${prefix}</span><span class="math-sqrt-body">${bodyHtml}</span></span>`;
+          } else if (t === 'SUP_START') {
+            const supHtml = parseSegment(['BLK_END']);
+            if (tokens[i] === 'BLK_END') i++;
+            html += `<span class="math-sup">${supHtml}</span>`;
+          } else if (t === '⌟') {
+            html += '<span class="px-0.5 font-extrabold">/</span>';
+          } else {
+            html += `<span>${t}</span>`;
+          }
+        }
+
+        if (!segmentHasContent && stopTokens.length > 0 && !cursorWasHere) {
+          return '<span class="lcd-box-empty"></span>';
+        }
+        return html;
+      }
+
+      return parseSegment([]);
+    }
+
+    function renderAll() {
+      // 1. Update status indicators on both LCDs
+      const toggleIndicator = (id, active) => {
+        const el = document.getElementById(id);
+        if (el) el.style.opacity = active ? '1' : '0.15';
+      };
+      toggleIndicator('indShift', state.shift);
+      toggleIndicator('bigIndShift', state.shift);
+      toggleIndicator('indAlpha', state.alpha);
+      toggleIndicator('bigIndAlpha', state.alpha);
+      toggleIndicator('indM', state.memory.M !== 0);
+      toggleIndicator('bigIndM', state.memory.M !== 0);
+      toggleIndicator('indSto', state.stoMode);
+
+      document.getElementById('indAngle').textContent = state.angleUnit;
+      document.getElementById('bigIndAngle').textContent = state.angleUnit;
+
+      // 2. Render Expression Line
+      const exprHtml = renderExpressionHTML(state.tokens, state.cursor, !state.hasEvaluated);
+      document.getElementById('lcdExpr').innerHTML = exprHtml;
+      document.getElementById('bigLcdExpr').innerHTML = exprHtml;
+
+      // 3. Render Result Line
+      const formatted = formatSymbolicOrDecimal(state.currentNumeric, state.displayFormat);
+      document.getElementById('lcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? '0' : '');
+      document.getElementById('bigLcdResult').innerHTML = state.hasEvaluated ? formatted.html : (state.tokens.length === 0 ? '0' : '');
+      document.getElementById('formatBadge').textContent = formatted.label;
+
+      if (state.hoverZoomMode === 'LOUPE') {
+        rebuildLoupeClone();
+      }
+    }
+
+    // =========================================================================
+    // TEACHER CLASSROOM FEATURES: KEY LOG & POINTER HIGHLIGHT
+    // =========================================================================
+    function highlightButton(btn) {
+      document.querySelectorAll('.teacher-highlight').forEach(el => el.classList.remove('teacher-highlight'));
+      if (!btn || !state.pointerHighlight) return;
+      btn.classList.add('teacher-highlight');
+      btn.classList.add('active-press');
+      setTimeout(() => btn.classList.remove('active-press'), 140);
+    }
+
+    function addKeyLog(label, type = 'normal') {
+      state.keyLog.push({ label, type });
+      const container = document.getElementById('keyLogContainer');
+      const countBadge = document.getElementById('keyCountBadge');
+      countBadge.textContent = `${state.keyLog.length}`;
+
+      container.innerHTML = state.keyLog.map((item, idx) => {
+        let colorClass = 'bg-slate-700 text-white border-slate-500';
+        if (item.type === 'shift') colorClass = 'bg-amber-500/25 text-amber-300 border-amber-400/60';
+        if (item.type === 'alpha') colorClass = 'bg-rose-500/25 text-rose-300 border-rose-400/60';
+        if (item.label === '=' || item.label === 'S⇔D') colorClass = 'bg-emerald-600/30 text-emerald-300 border-emerald-400/60';
+        if (item.label === 'AC' || item.label === 'DEL') colorClass = 'bg-amber-400 text-slate-950 border-amber-300 font-extrabold';
+
+        const arrow = idx < state.keyLog.length - 1 ? '<span class="text-slate-500 text-xs mx-0.5">→</span>' : '';
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded border text-xs font-mono font-bold shrink-0 ${colorClass}">[${item.label}]</span>${arrow}`;
+      }).join('');
+
+      container.scrollLeft = container.scrollWidth;
+    }
+
+    function clearKeyLog() {
+      state.keyLog = [];
+      document.getElementById('keyCountBadge').textContent = '0';
+      document.getElementById('keyLogContainer').innerHTML =
+        '<span class="text-xs text-slate-400">押したボタンの履歴がここに表示されます</span>';
+    }
+
+    function togglePointerMode() {
+      state.pointerHighlight = !state.pointerHighlight;
+      document.getElementById('pointerStateText').textContent = state.pointerHighlight ? 'ON' : 'OFF';
+      if (!state.pointerHighlight) {
+        document.querySelectorAll('.teacher-highlight').forEach(el => el.classList.remove('teacher-highlight'));
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundStateText').textContent = state.soundEnabled ? 'ON' : 'OFF';
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleAngleUnit() {
+      const order = ['D', 'R', 'G'];
+      state.angleUnit = order[(order.indexOf(state.angleUnit) + 1) % 3];
+      updateToolbarAngle();
+      if (state.hasEvaluated) evaluateCurrent(state.displayFormat === 'DEC');
+      renderAll();
+    }
+
+    function updateToolbarAngle() {
+      const map = { D: '度数法 (D)', R: '弧度法 (R)', G: 'グラジアン (G)' };
+      document.getElementById('toolbarAngle').textContent = map[state.angleUnit];
+    }
+
+    // Automated Step-by-Step Classroom Demo Runner
+    let demoTimer = null;
+    function runDemo(demoName) {
+      if (demoTimer) clearInterval(demoTimer);
+      closePopupMenu();
+      clearKeyLog();
+
+      const sequences = {
+        fraction: [
+          ['AC','AC'], ['1','1'], ['FRAC','■/□'], ['3','3'], ['ADD','+'],
+          ['1','1'], ['FRAC','■/□'], ['6','6'], ['EQ','='], ['SD','S⇔D']
+        ],
+        fact: [
+          ['AC','AC'], ['3','3'], ['6','6'], ['0','0'], ['EQ','='],
+          ['SHIFT','SHIFT'], ['DMS','° ′ ″']
+        ],
+        trig: [
+          ['AC','AC'], ['SIN','sin'], ['6','6'], ['0','0'], ['RPAREN',')'], ['EQ','=']
+        ],
+        calc: [
+          ['AC','AC'], ['VARX','x'], ['SQ','x²'], ['ADD','+'], ['3','3'], ['VARX','x'],
+          ['SUB','−'], ['5','5'], ['CALC','CALC'], ['4','4'], ['EQ','=']
+        ],
+        comb: [
+          ['AC','AC'], ['1','1'], ['0','0'], ['SHIFT','SHIFT'], ['DIV','÷'], ['3','3'], ['EQ','=']
+        ],
+        log: [
+          ['AC','AC'], ['LOG','log'], ['1','1'], ['0','0'], ['0','0'], ['0','0'], ['RPAREN',')'],
+          ['ADD','+'], ['SQRT','√■'], ['1','1'], ['8','8'], ['RPAREN',')'], ['EQ','=']
+        ]
+      };
+
+      const steps = sequences[demoName];
+      if (!steps) return;
+
+      let idx = 0;
+      demoTimer = setInterval(() => {
+        if (idx >= steps.length) {
+          clearInterval(demoTimer);
+          demoTimer = null;
+          return;
+        }
+        const [code, label] = steps[idx];
+        const btn = document.querySelector(`[data-key="${code}"]`);
+        pressKey(code, label, btn);
+        idx++;
+      }, 280);
+    }
+
+    // =========================================================================
+    // PHYSICAL KEYBOARD SHORTCUT SUPPORT FOR TEACHERS
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const keyMap = {
+        '0': ['0','0'], '1': ['1','1'], '2': ['2','2'], '3': ['3','3'], '4': ['4','4'],
+        '5': ['5','5'], '6': ['6','6'], '7': ['7','7'], '8': ['8','8'], '9': ['9','9'],
+        '.': ['DOT','.'], '+': ['ADD','+'], '-': ['SUB','−'], '*': ['MUL','×'], '/': ['DIV','÷'],
+        '(': ['LPAREN','('], ')': ['RPAREN',')'], 'x': ['VARX','x'],
+        'Enter': ['EQ','='], '=': ['EQ','='],
+        'Backspace': ['DEL','DEL'], 'Escape': ['AC','AC'],
+        'ArrowLeft': ['LEFT','◀'], 'ArrowRight': ['RIGHT','▶']
+      };
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        const [code, label] = keyMap[e.key];
+        pressKey(code, label, document.querySelector(`[data-key="${code}"]`));
+      }
+    });
+
+    // Initialize display
+    window.onload = () => {
+      initHoverFocusSystem();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
