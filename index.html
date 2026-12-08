@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CASIO fx-JP500 CLASSWIZ - 教師用エミュレーター</title>
+  <title>電卓 - 教師用シミュレーター</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -21,8 +21,8 @@
       -webkit-user-select: none;
     }
 
-    /* Carbon fiber / ClassWiz geometric weave texture */
-    .classwiz-body {
+    /* Geometric weave body texture */
+    .calc-body {
       background-color: #36393f;
       background-image: 
         radial-gradient(circle at 50% 0%, rgba(255,255,255,0.12), transparent 60%),
@@ -36,7 +36,7 @@
         0 0 0 8px #4a4e54;
     }
 
-    /* Authentic bright greenish-silver monochrome LCD (Combined with subtle matrix grid) */
+    /* Bright greenish-silver monochrome LCD (Combined with subtle matrix grid) */
     .lcd-screen {
       color-scheme: light;
       background-color: #cfd8c7 !important;
@@ -309,7 +309,7 @@
           教師用プロジェクター対応
         </span>
         <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-          CASIO <span class="font-mono text-amber-400">fx-JP500</span> <span class="text-xs font-normal text-slate-400 hidden sm:inline">CLASSWIZ 関数電卓シミュレーター</span>
+          電卓 <span class="text-xs font-normal text-slate-400 hidden sm:inline">関数電卓シミュレーター</span>
         </h1>
       </div>
 
@@ -342,9 +342,9 @@
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- LEFT COLUMN: AUTHENTIC CASIO fx-JP500 HARDWARE -->
+    <!-- LEFT COLUMN: SCIENTIFIC CALCULATOR BODY -->
     <div class="lg:col-span-5 flex flex-col items-center">
-      <div id="calculatorBody" class="classwiz-body hover-zoom-enabled w-full max-w-[385px] rounded-[36px] p-4 sm:p-5 relative select-none border border-slate-600/40">
+      <div id="calculatorBody" class="calc-body hover-zoom-enabled w-full max-w-[385px] rounded-[36px] p-4 sm:p-5 relative select-none border border-slate-600/40">
 
         <!-- Optical Magnifier Loupe (Active in Loupe Mode) -->
         <div id="calcLoupe">
@@ -354,11 +354,8 @@
         <!-- TOP BRANDING & SOLAR PANEL -->
         <div class="flex items-center justify-between mb-3 px-1">
           <div class="leading-tight">
-            <div class="text-white font-extrabold text-lg tracking-widest">CASIO</div>
-            <div class="text-slate-200 font-semibold text-xs tracking-wider mt-0.5">fx-JP500</div>
-            <div class="text-[11px] font-bold tracking-[0.18em] bg-gradient-to-r from-rose-300 via-pink-400 to-amber-300 bg-clip-text text-transparent">
-              CLASSWIZ
-            </div>
+            <div class="text-white font-extrabold text-lg tracking-widest">電卓</div>
+            <div class="text-slate-300 font-semibold text-[11px] tracking-[0.18em] mt-0.5">SCIENTIFIC</div>
           </div>
           <!-- Solar Panel -->
           <div class="w-36 h-10 rounded-md bg-gradient-to-b from-[#2b1e16] via-[#3a281d] to-[#241811] border-2 border-[#23262b] shadow-inner flex items-center justify-evenly p-1 relative overflow-hidden">
@@ -385,7 +382,7 @@
                 <span id="indAngle" class="px-1 bg-[#111812] text-[#cfd8c7] rounded">D</span>
                 <span id="indFix" class="px-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">FIX</span>
                 <span id="indSci" class="px-0.5 rounded bg-[#111812] text-[#cfd8c7] opacity-15">SCI</span>
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#111812]" title="Solar active"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#111812]" title="Power active"></span>
               </div>
             </div>
 
@@ -399,7 +396,7 @@
               0
             </div>
 
-            <!-- On-Screen Popup Overlay (Below Status Bar, Authentic CASIO Dot-Matrix Menu Style) -->
+            <!-- On-Screen Popup Overlay (Below Status Bar, Dot-Matrix Menu Style) -->
             <div id="lcdPopup" class="hidden absolute inset-x-0 bottom-0 top-[22px] bg-[#cfd8c7] text-[#111812] z-20 px-2 py-1 flex-col justify-between text-xs font-bold border-t border-black/20">
               <div id="lcdPopupTitle" class="text-[10px] font-extrabold border-b border-black/20 pb-0.5 mb-0.5 flex justify-between items-center">
                 <span>設定 (SETUP)</span>
@@ -568,7 +565,7 @@
           </div>
           <!-- sin -->
           <div class="focus-unit flex flex-col">
-            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
               <span class="lbl-shift">sin⁻¹</span>
               <span class="lbl-alpha">D</span>
             </div>
@@ -576,7 +573,7 @@
           </div>
           <!-- cos -->
           <div class="focus-unit flex flex-col">
-            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
               <span class="lbl-shift">cos⁻¹</span>
               <span class="lbl-alpha">E</span>
             </div>
@@ -584,7 +581,7 @@
           </div>
           <!-- tan -->
           <div class="focus-unit flex flex-col">
-            <div class="h-3.5 text-[8px] font-bold flex justify-between px-0.5">
+            <div class="h-3.5 text-[8.5px] font-bold flex justify-between px-0.5">
               <span class="lbl-shift">tan⁻¹</span>
               <span class="lbl-alpha">F</span>
             </div>
@@ -760,11 +757,11 @@
       <!-- SIMPLE LARGE LCD MIRROR -->
       <div class="bg-[#23262a] p-4 sm:p-5 rounded-3xl shadow-2xl border-2 border-slate-700">
         <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5 px-1">
-          <span class="font-bold tracking-wider text-slate-300">拡大画面 (CASIO fx-JP500)</span>
+          <span class="font-bold tracking-wider text-slate-300">拡大画面 (電卓)</span>
           <span id="formatBadge" class="font-mono text-amber-400">標準表示 (MathIO)</span>
         </div>
 
-        <!-- Enlarged LCD Screen (Exact same style & layout as real LCD, scaled up) -->
+        <!-- Enlarged LCD Screen (Exact same style & layout as LCD, scaled up) -->
         <div class="lcd-screen w-full h-[240px] sm:h-[270px] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
           <!-- Enlarged Status Bar -->
           <div class="flex items-center justify-between text-xs sm:text-sm font-bold border-b border-black/15 pb-2 text-[#111812]">
@@ -795,7 +792,7 @@
             </div>
           </div>
 
-          <!-- Enlarged Popup Mirror (Below Status Bar, Authentic CASIO Dot-Matrix Menu Style) -->
+          <!-- Enlarged Popup Mirror (Below Status Bar, Dot-Matrix Menu Style) -->
           <div id="bigLcdPopup" class="hidden absolute inset-x-0 bottom-0 top-[44px] bg-[#cfd8c7] text-[#111812] z-20 px-5 py-3 flex-col justify-between text-base font-bold border-t border-black/20">
             <div id="bigLcdPopupTitle" class="text-xs sm:text-sm font-extrabold border-b border-black/20 pb-1 mb-1.5 flex justify-between items-center">
               <span>設定 (SETUP)</span>
@@ -824,7 +821,7 @@
 
   <script>
     // =========================================================================
-    // STATE MANAGEMENT FOR CASIO fx-JP500 EMULATOR
+    // STATE MANAGEMENT FOR SCIENTIFIC CALCULATOR SIMULATOR
     // =========================================================================
     const state = {
       tokens: [],           // Array of token strings/objects representing expression
@@ -936,7 +933,7 @@
       });
     }
 
-    // Audio Context for authentic soft calculator click
+    // Audio Context for soft calculator click
     let audioCtx = null;
     function playClickSound(freq = 920) {
       if (!state.soundEnabled) return;
@@ -956,7 +953,7 @@
     }
 
     // =========================================================================
-    // SCIENTIFIC CONSTANTS & UNIT CONVERSIONS (fx-JP500 Built-in)
+    // SCIENTIFIC CONSTANTS & UNIT CONVERSIONS (Built-in)
     // =========================================================================
     const SCI_CONSTANTS = [
       { id: '1', sym: 'mp', name: '陽子質量 (mp)', val: 1.672621898e-27 },
@@ -1505,7 +1502,7 @@
       insertToken(opToken);
     }
 
-    // Authentic Natural Textbook Fraction [■/□]
+    // Natural Textbook Fraction [■/□]
     function insertStructuredFraction() {
       if (state.hasEvaluated) {
         state.tokens = ['FRAC_START', 'Ans', 'FRAC_MID', 'FRAC_END'];
@@ -1529,7 +1526,7 @@
       }
     }
 
-    // Authentic Natural Textbook Mixed Fraction [SHIFT] + [■/□] -> ■ ■/□
+    // Natural Textbook Mixed Fraction [SHIFT] + [■/□] -> ■ ■/□
     function insertStructuredMixedFraction() {
       if (state.hasEvaluated) {
         state.tokens = [];
@@ -1540,7 +1537,7 @@
       state.cursor += 1; // Inside integer part
     }
 
-    // Authentic Natural Textbook Square/Cube Root [√■]
+    // Natural Textbook Square/Cube Root [√■]
     function insertStructuredRoot(prefix = '√') {
       if (state.hasEvaluated) {
         state.tokens = [];
@@ -1552,7 +1549,7 @@
       state.cursor += 1;
     }
 
-    // Authentic Natural Textbook Exponent [x^■]
+    // Natural Textbook Exponent [x^■]
     function insertStructuredPower() {
       if (state.hasEvaluated) {
         state.tokens = ['Ans'];
@@ -1740,7 +1737,7 @@
         if (mixCount > 0) raw += ')'.repeat(mixCount);
         if (!raw.trim()) return 0;
 
-        // Auto-close unmatched parentheses (authentic Casio behavior)
+        // Auto-close unmatched parentheses
         const openCount = (raw.match(/\(/g) || []).length;
         const closeCount = (raw.match(/\)/g) || []).length;
         if (openCount > closeCount) {
@@ -2161,7 +2158,6 @@
 
     function openPopupMenu(mode, defaultCursor = 0) {
       state.popupMode = mode;
-      // In main SETUP menu, default cursor to index 0 (or keep natural top-down navigation)
       state.menuCursor = defaultCursor;
       renderPopupContent();
       renderAll();
@@ -2336,7 +2332,7 @@
       closePopupMenu();
       updateToolbarDigits();
 
-      // If expression is typed on screen but not yet evaluated, evaluate it immediately like real calculator
+      // If expression is typed on screen but not yet evaluated, evaluate it immediately
       if (!state.hasEvaluated && state.tokens.length > 0) {
         evaluateCurrent(fmt === 'FIX' || fmt === 'SCI');
       } else if (state.hasEvaluated) {
@@ -2402,7 +2398,7 @@
         return;
       }
 
-      // Left key backs up one menu level (authentic CASIO behavior)
+      // Left key backs up one menu level
       if (code === 'LEFT') {
         if (['SETUP_FIX', 'SETUP_SCI', 'SETUP_NORM'].includes(state.popupMode)) {
           openPopupMenu('SETUP_DIGITS');
